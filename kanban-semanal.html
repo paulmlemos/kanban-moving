@@ -5355,7 +5355,9 @@ function boardClientById(id) { return OWN_BOARD.find(c => c.id === id) || CLIENT
 // Cliente aparece no Gestor de Postagens (quadro semanal) só se não for noKanban,
 // não estiver na pasta Inativos e não tiver sido retirado individualmente do quadro.
 // Clientes retirados do quadro semanal por nome (cadastrados pelo botão Adicionar cliente, sem flag no código).
-const BOARD_HIDDEN_NAMES = new Set(['nostos capital', 'verti capital', 'investpre']);
+const BOARD_HIDDEN_NAMES = new Set(['nostos capital', 'verti capital', 'investpre',
+  'anna genero', 'rpx capital', 'vnx capital', 'gll precatorios', 'sonia santos',
+  'realiza precatorios', 'alwar capital', 'dr. alexandre', 'williams investe', 'cessao facil']);
 function inBoard(c) { return !c.noKanban && !c.inactive && !c.hideFromBoard && !BOARD_HIDDEN_NAMES.has(String(c.name || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()); }
 
 const taskFilters     = {}; // clientId → uid ('all'|'priscila'|'paul')
