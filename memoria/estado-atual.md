@@ -424,3 +424,9 @@ Tudo abaixo publicado em kanban.movingg.com.br (scp com OK da Priscila) e commit
 - **Quadro semanal:** Nostos Capital, Verti Capital e InvestPre saem do quadro via `BOARD_HIDDEN_NAMES` em `inBoard()` (são clientes custom em `mmcustomclients`, sem flag no código; seguem na aba Clientes). Perfil próprio novo em `OWN_BOARD`: "Nossa Casa de Três - UGC" (id `nossa-casa-de-tres-ugc`), só no quadro, sem ficha de cliente. Commit `c74c340`.
 - Nenhuma das mudanças foi testada em navegador por mim (só sintaxe dos scripts); Priscila validou o fix do título do modal em produção.
 - **Próximo passo crítico:** nenhum bloqueante. Priscila conferir painel de grupos, menu mobile e quadro semanal em produção.
+
+## Atualização 2026-12-02 — Claude (com Priscila)
+
+- **Quadro semanal:** 10 clientes saem do quadro via `BOARD_HIDDEN_NAMES` (nomes normalizados): Anna Gênero, RPx Capital, VNX Capital, GLL Precatórios, Sônia Santos, Realiza Precatórios, Alwar Capital, Dr. Alexandre, Williams Investe, Cessão Fácil. Seguem nas demais abas. Commit `995d301`.
+- Publicado em kanban.movingg.com.br (scp com OK explícito da Priscila: "faça deploy"). Conferido só sintaxe dos scripts + string presente no HTML servido; **não testado no navegador**.
+- **Próximo passo crítico:** nenhum bloqueante. Priscila conferir o quadro semanal em produção (Ctrl+F5).
