@@ -1765,6 +1765,39 @@
     .crono-col-sched { grid-column: 1 / -1; }
     .crono-accordion.open .crono-acc-body { display: grid; }
 
+    /* QUADRO DE POSTS (Conteúdos do cliente) */
+    .pb-wrap { grid-column: 1 / -1; min-width: 0; }
+    .pb-title { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-dim); margin: 6px 2px 8px; }
+    .pb-board { display: grid; grid-template-columns: repeat(5, minmax(210px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 6px; align-items: start; }
+    .pb-col { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--pb-color); border-radius: 10px; display: flex; flex-direction: column; min-width: 0; min-height: 120px; transition: background .12s, box-shadow .12s; }
+    .pb-col.pb-over { background: color-mix(in srgb, var(--pb-color) 9%, var(--surface)); box-shadow: 0 0 0 2px var(--pb-color) inset; }
+    .pb-col-head { padding: 9px 10px 7px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .pb-col-name { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--pb-color); }
+    .pb-col-count { font-size: 10px; font-weight: 700; color: var(--pb-color); background: color-mix(in srgb, var(--pb-color) 14%, transparent); border-radius: 9px; padding: 1px 7px; }
+    .pb-list { padding: 0 8px 8px; display: flex; flex-direction: column; gap: 7px; min-height: 36px; }
+    .pb-card { background: var(--surface); border: 1px solid var(--border-2); border-left: 3px solid var(--pb-color); border-radius: 8px; padding: 8px 9px; cursor: grab; box-shadow: 0 1px 2px rgba(18,42,30,.06); }
+    .pb-card.pb-dragging { opacity: .4; }
+    .pb-card-top { display: flex; gap: 6px; align-items: flex-start; }
+    .pb-card-title { flex: 1; font-size: 12px; font-weight: 600; color: var(--text); line-height: 1.3; word-break: break-word; }
+    .pb-card-btn { background: none; border: none; cursor: pointer; color: var(--text-faint); font-size: 13px; line-height: 1; padding: 0 2px; font-family: inherit; }
+    .pb-card-btn:hover { color: var(--text); }
+    .pb-card-desc { font-size: 11px; color: var(--text-dim); margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+    .pb-card-foot { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin-top: 6px; }
+    .pb-fmt { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 9px; border: 1px solid; letter-spacing: .03em; }
+    .pb-link { font-size: 10px; color: var(--text-dim); text-decoration: none; border: 1px solid var(--border-2); border-radius: 9px; padding: 1px 7px; }
+    .pb-link:hover { color: var(--text); background: var(--surface-2); }
+    .pb-move { margin-left: auto; font-size: 10px; font-family: inherit; color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 3px; max-width: 92px; cursor: pointer; }
+    .pb-add { margin: 0 8px 8px; padding: 6px; border: 1px dashed var(--pb-color); background: transparent; color: var(--pb-color); border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .pb-add:hover { background: color-mix(in srgb, var(--pb-color) 10%, transparent); }
+    .pb-form { margin: 0 8px 8px; padding: 8px; background: var(--surface-2); border: 1px solid var(--border-2); border-radius: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .pb-form input[type=text], .pb-form textarea { width: 100%; font-family: inherit; font-size: 11px; color: var(--text); background: var(--surface); border: 1px solid var(--border-2); border-radius: 6px; padding: 5px 7px; resize: vertical; }
+    .pb-form-fmts { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pb-fmt-pill { padding: 3px 10px; border-radius: 10px; font-size: 10px; font-weight: 600; cursor: pointer; border: 1px solid var(--border-2); background: var(--surface); color: var(--text-dim); font-family: inherit; }
+    .pb-fmt-pill.on { color: #fff; border-color: transparent; }
+    .pb-form-actions { display: flex; gap: 6px; justify-content: flex-end; }
+    .pb-form-actions button { font-family: inherit; font-size: 11px; font-weight: 600; border-radius: 6px; padding: 4px 11px; cursor: pointer; border: 1px solid var(--border-2); background: var(--surface); color: var(--text-dim); }
+    .pb-form-actions .pb-save { background: var(--pb-color); border-color: var(--pb-color); color: #fff; }
+
     .crono-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
     .crono-col-header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .crono-col-title { font-size: 10px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-dim); }
@@ -7666,9 +7699,149 @@ function rebuildAccBody(cid) {
   const body = document.getElementById(`accbody-${cid}`); if (!body) return;
   body.innerHTML = `
     <div class="crono-col crono-col-sched" id="col-sched-${cid}">${schedColHtml(cid)}</div>
-    <div class="crono-col" id="col-ideas-${cid}">${ideasColHtml(cid)}</div>
-    <div class="crono-col" id="col-edit-${cid}">${editColHtml(cid)}</div>`;
-  bindIdeas(cid); bindEdit(cid); bindSched(cid);
+    <div class="pb-wrap" id="pb-${cid}"></div>`;
+  bindSched(cid); renderPostBoard(cid);
+}
+
+// ── QUADRO DE POSTS ───────────────────────────────────────────────────────────
+// Substitui as colunas antigas de Ideias/Edição na aba Conteúdos do cliente.
+// Dado novo em `mmpostboard__${cid}` (sincroniza no documento do cliente). As
+// chaves antigas (mmidea__/mmedit__) NÃO são apagadas nem alteradas: enquanto o
+// quadro novo nunca foi salvo, ele mostra uma cópia delas (ideias -> Ideias,
+// edições pendentes -> Em edição, concluídas -> Prontos), sem gravar nada.
+
+const PB_COLS = [
+  { id: 'ideias',     name: 'Ideias / Referências',  color: '#d97706' },
+  { id: 'captacao',   name: 'Materiais de captação', color: '#2563eb' },
+  { id: 'edicao',     name: 'Em edição',             color: '#7c3aed' },
+  { id: 'prontos',    name: 'Prontos',               color: '#059669' },
+  { id: 'calendario', name: 'Em calendário',         color: '#db2777' },
+];
+const PB_FORMATS = ['Reels', 'Estático', 'Carrossel'];
+const PB_FMT_COLOR = { 'Reels': '#ef4444', 'Estático': '#3b82f6', 'Carrossel': '#7c5cfc' };
+const pbForm = {}; // cid -> { col, id|null } formulário aberto (estado de tela, não salva)
+
+function loadPostBoard(cid) {
+  const saved = lsGet(`mmpostboard__${cid}`);
+  if (Array.isArray(saved)) return saved;
+  const FMT_BACK = { 'Foto': 'Estático', 'Carrossel': 'Carrossel', 'Reels': 'Reels' };
+  const out = [];
+  loadIdeas(cid).forEach(i => out.push({ id: 'mi-' + i.id, col: 'ideias', title: i.text || '', desc: i.desc || '', link: '', format: PB_FORMATS.includes(i.formato) ? i.formato : '', createdAt: i.createdAt || 0 }));
+  loadEditItems(cid).forEach(e => out.push({ id: 'me-' + e.id, col: e.status === 'concluido' ? 'prontos' : 'edicao', title: e.text || '', desc: '', link: '', format: FMT_BACK[e.format] || '', createdAt: e.createdAt || 0 }));
+  return out;
+}
+function savePostBoard(cid, v) { lsSave(`mmpostboard__${cid}`, v); }
+
+function pbCardHtml(p, cid, col) {
+  const href = /^https?:\/\//i.test(p.link || '') ? p.link : '';
+  const fc = PB_FMT_COLOR[p.format];
+  return `<div class="pb-card" draggable="true" data-id="${escHtml(p.id)}" style="--pb-color:${col.color}">
+    <div class="pb-card-top">
+      <span class="pb-card-title">${escHtml(p.title || '(sem título)')}</span>
+      <button class="pb-card-btn" data-pb="edit" data-id="${escHtml(p.id)}" title="Editar">✎</button>
+      <button class="pb-card-btn" data-pb="del" data-id="${escHtml(p.id)}" title="Excluir">×</button>
+    </div>
+    ${p.desc ? `<div class="pb-card-desc">${escHtml(p.desc)}</div>` : ''}
+    <div class="pb-card-foot">
+      ${fc ? `<span class="pb-fmt" style="color:${fc};background:${fc}1f;border-color:${fc}55">${escHtml(p.format)}</span>` : ''}
+      ${href ? `<a class="pb-link" href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">🔗 Link</a>` : ''}
+      <select class="pb-move" data-pb="move" data-id="${escHtml(p.id)}" title="Mover para outra coluna">
+        <option value="">Mover…</option>
+        ${PB_COLS.filter(c => c.id !== p.col).map(c => `<option value="${c.id}">${escHtml(c.name)}</option>`).join('')}
+      </select>
+    </div>
+  </div>`;
+}
+
+function pbFormHtml(cid, col, post) {
+  const p = post || { title: '', desc: '', link: '', format: '' };
+  return `<div class="pb-form" data-pbform="${col.id}">
+    <input type="text" data-f="title" placeholder="Título" maxlength="200" value="${escHtml(p.title)}">
+    <textarea data-f="desc" rows="3" placeholder="Descrição">${escHtml(p.desc)}</textarea>
+    <input type="text" data-f="link" placeholder="Link (https://…)" value="${escHtml(p.link)}">
+    <div class="pb-form-fmts">${PB_FORMATS.map(f => `<button type="button" class="pb-fmt-pill${p.format === f ? ' on' : ''}" data-fmt="${f}" style="${p.format === f ? 'background:' + PB_FMT_COLOR[f] : ''}">${f}</button>`).join('')}</div>
+    <div class="pb-form-actions"><button type="button" data-pb="cancel">Cancelar</button><button type="button" class="pb-save" data-pb="save">Salvar</button></div>
+  </div>`;
+}
+
+function renderPostBoard(cid) {
+  const wrap = document.getElementById(`pb-${cid}`); if (!wrap) return;
+  const posts = loadPostBoard(cid);
+  const open = pbForm[cid];
+  wrap.innerHTML = `<div class="pb-title">Quadro de posts</div><div class="pb-board">${PB_COLS.map(col => {
+    const items = posts.filter(p => p.col === col.id);
+    const editing = open && open.col === col.id ? open.id : undefined;
+    return `<div class="pb-col" data-col="${col.id}" style="--pb-color:${col.color}">
+      <div class="pb-col-head"><span class="pb-col-name">${col.name}</span><span class="pb-col-count">${items.length}</span></div>
+      <div class="pb-list">${items.filter(p => p.id !== editing).map(p => pbCardHtml(p, cid, col)).join('')}</div>
+      ${editing !== undefined ? pbFormHtml(cid, col, items.find(p => p.id === editing)) : `<button class="pb-add" data-pb="add" data-col="${col.id}">+ Adicionar post</button>`}
+    </div>`;
+  }).join('')}</div>`;
+  bindPostBoard(cid, wrap); updateAccStats(cid);
+}
+
+function pbMove(cid, id, colId) {
+  const posts = loadPostBoard(cid);
+  const p = posts.find(x => x.id === id);
+  if (!p || p.col === colId || !PB_COLS.some(c => c.id === colId)) return;
+  p.col = colId;
+  savePostBoard(cid, posts);
+  renderPostBoard(cid);
+}
+
+function bindPostBoard(cid, wrap) {
+  wrap.querySelectorAll('[data-pb]').forEach(el => {
+    if (el.tagName === 'SELECT') {
+      el.addEventListener('change', () => { if (el.value) pbMove(cid, el.dataset.id, el.value); });
+      return;
+    }
+    el.addEventListener('click', () => {
+      const act = el.dataset.pb;
+      if (act === 'add') { pbForm[cid] = { col: el.dataset.col, id: null }; renderPostBoard(cid); wrap.querySelector('[data-f="title"]')?.focus(); }
+      else if (act === 'cancel') { delete pbForm[cid]; renderPostBoard(cid); }
+      else if (act === 'edit') {
+        const p = loadPostBoard(cid).find(x => x.id === el.dataset.id); if (!p) return;
+        pbForm[cid] = { col: p.col, id: p.id }; renderPostBoard(cid);
+      }
+      else if (act === 'del') {
+        const posts = loadPostBoard(cid); const p = posts.find(x => x.id === el.dataset.id); if (!p) return;
+        if (!confirm(`Excluir o post "${p.title || 'sem título'}"?`)) return;
+        savePostBoard(cid, posts.filter(x => x.id !== p.id)); renderPostBoard(cid);
+      }
+      else if (act === 'save') {
+        const form = el.closest('.pb-form'); const st = pbForm[cid]; if (!form || !st) return;
+        const title = form.querySelector('[data-f="title"]').value.trim();
+        if (!title) { form.querySelector('[data-f="title"]').focus(); return; }
+        const data = {
+          title,
+          desc: form.querySelector('[data-f="desc"]').value.trim(),
+          link: form.querySelector('[data-f="link"]').value.trim(),
+          format: form.querySelector('.pb-fmt-pill.on')?.dataset.fmt || '',
+        };
+        const posts = loadPostBoard(cid);
+        if (st.id) { const p = posts.find(x => x.id === st.id); if (p) Object.assign(p, data); }
+        else posts.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), col: st.col, createdAt: Date.now(), ...data });
+        savePostBoard(cid, posts); delete pbForm[cid]; renderPostBoard(cid);
+      }
+    });
+  });
+  // formato: clique alterna (clicar no ativo desmarca)
+  wrap.querySelectorAll('.pb-fmt-pill').forEach(b => b.addEventListener('click', () => {
+    const was = b.classList.contains('on');
+    b.parentElement.querySelectorAll('.pb-fmt-pill').forEach(x => { x.classList.remove('on'); x.style.background = ''; });
+    if (!was) { b.classList.add('on'); b.style.background = PB_FMT_COLOR[b.dataset.fmt]; }
+  }));
+  // arrastar e soltar entre colunas
+  let dragId = null;
+  wrap.querySelectorAll('.pb-card').forEach(card => {
+    card.addEventListener('dragstart', e => { dragId = card.dataset.id; card.classList.add('pb-dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
+    card.addEventListener('dragend', () => { card.classList.remove('pb-dragging'); wrap.querySelectorAll('.pb-over').forEach(c => c.classList.remove('pb-over')); });
+  });
+  wrap.querySelectorAll('.pb-col').forEach(col => {
+    col.addEventListener('dragover', e => { if (!dragId) return; e.preventDefault(); col.classList.add('pb-over'); });
+    col.addEventListener('dragleave', e => { if (!col.contains(e.relatedTarget)) col.classList.remove('pb-over'); });
+    col.addEventListener('drop', e => { e.preventDefault(); col.classList.remove('pb-over'); const id = dragId; dragId = null; if (id) pbMove(cid, id, col.dataset.col); });
+  });
 }
 
 // ── IDEAS COLUMN ──────────────────────────────────────────────────────────────
@@ -8852,7 +9025,7 @@ function refreshSchedDay(cid, iso) {
 // ── STATS ─────────────────────────────────────────────────────────────────────
 
 function updateAccStats(cid) {
-  const ideas = loadIdeas(cid);
+  const ideas = loadPostBoard(cid).filter(p => p.col === 'ideias');
   const iEl = document.getElementById(`astat-ideas-${cid}`);
   if (iEl) { iEl.textContent=`${ideas.length} ideia${ideas.length!==1?'s':''}`; iEl.className=`crono-acc-stat${ideas.length?' has-items':''}`; }
 }
@@ -11217,6 +11390,7 @@ const LYON_CLIENTE_MAP = {
 // (sem prefixo lyon-) — mapeado explicitamente porque o nome na planilha nem sempre
 // bate 100% com CLIENTS[].name (evita depender de match automatico silencioso).
 const VENTO_CLIENTE_MAP = {
+  'sc conecta': 'sc-conecta',
   'fabi eventos': 'fabi',
   'bds educação': 'bds-educacao',
   'vento': 'moving',
@@ -12301,7 +12475,8 @@ function buildClientSections() {
       const resPanel = document.getElementById(`cpanel-resumo-${c.id}`);
       if (resPanel) renderResumo(c.id, resPanel);
       moveEl(`acc-${c.id}`,   'conteudos');
-      moveEl(`capc-${c.id}`,  'conteudos');
+      // Card de captação saiu da aba Conteúdos (agora é a coluna "Materiais de captação"
+      // do quadro de posts). Fica no staging oculto; dados mmcap__/mmcaphist__ preservados.
     }
     if (c.id === 'encontros-fe') {
       const evPanel = document.getElementById(`cpanel-eventos-${c.id}`);

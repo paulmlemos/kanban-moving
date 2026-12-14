@@ -9,6 +9,20 @@ acionável: último estado validado + próximo passo crítico. Histórico comple
 Regras de segurança do deploy (Firebase de produção, scp, etc.) estão no `CLAUDE.md` da raiz do
 repo — leitura obrigatória antes de qualquer commit que mexa em dado ou deploy.
 
+## Atualização 2026-12-13 — Claude (com Priscila): Quadro de posts na aba Conteúdos de cada cliente
+
+Origem: Claude (com Priscila)
+
+- **Pedido:** na aba Conteúdos do cliente, manter o Calendário e trocar Ideias/Referências, Edição e Captação por um quadro kanban com 5 colunas coloridas: Ideias/Referências, Materiais de captação, Em edição, Prontos, Em calendário. Post com título, descrição, link e formato (Reels/Estático/Carrossel); cards movíveis entre colunas. Replicado nos 46 clientes.
+- **Feito:**  em . Dado novo em  (, sincroniza no doc do cliente). Mover por arrastar ou pelo seletor "Mover…".  agora conta os posts da coluna Ideias.
+- **Dados antigos preservados:** / não foram apagados. Enquanto  nunca foi salvo, o quadro mostra uma cópia (ideias→Ideias, edição pendente→Em edição, concluída→Prontos) sem gravar. Anexos antigos (/) não aparecem no quadro novo.
+- **Captação:** o card (, próxima data + histórico) saiu da aba Conteúdos e ficou no staging oculto; / intactos e Agenda do Dia/Início ainda leem a próxima captação, mas não há mais tela para editá-la. Pendente: decidir se volta como linha pequena acima do quadro.
+- **"Em calendário"** é só coluna de organização; não cria item no calendário.
+- **Produção tinha linha não commitada:**  em  (deployada antes sem commit). Incluída neste commit para o deploy não removê-la.
+- **Teste:** Playwright (Edge) com Firestore bloqueado, cliente Lios: criar/arrastar/mover/editar/excluir sem erro de JS; visual conferido.
+- **Deploy** com "sim" da Priscila: backup  no servidor;  local = servidor.
+- **Próximo passo crítico:** Priscila conferir em produção (Ctrl+F5) e decidir o destino da edição da próxima captação.
+
 ## Atualização 2026-11-25 — Claude (com Priscila): Calendário de tarefas mostra todas as tarefas do dia
 
 Origem: Claude (com Priscila)
