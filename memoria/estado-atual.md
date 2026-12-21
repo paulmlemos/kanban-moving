@@ -444,3 +444,9 @@ Tudo abaixo publicado em kanban.movingg.com.br (scp com OK da Priscila) e commit
 - **Quadro semanal:** 10 clientes saem do quadro via `BOARD_HIDDEN_NAMES` (nomes normalizados): Anna Gênero, RPx Capital, VNX Capital, GLL Precatórios, Sônia Santos, Realiza Precatórios, Alwar Capital, Dr. Alexandre, Williams Investe, Cessão Fácil. Seguem nas demais abas. Commit `995d301`.
 - Publicado em kanban.movingg.com.br (scp com OK explícito da Priscila: "faça deploy"). Conferido só sintaxe dos scripts + string presente no HTML servido; **não testado no navegador**.
 - **Próximo passo crítico:** nenhum bloqueante. Priscila conferir o quadro semanal em produção (Ctrl+F5).
+
+## Atualização 2026-12-21 — Priscila
+
+- Painel Calendários: saíram Céus Abertos e DNA Movement da porcentagem (cadastros e dados mantidos); entrou SC Cambio.
+- SC Cambio cadastrada no CLIENTS (`sc-cambio`, IG, sem financeiro, meta 3/semana presumida).
+- Publicado em produção.

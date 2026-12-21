@@ -5211,6 +5211,15 @@ const CLIENTS = [
     noFinanceiro: true
   },
   {
+    id: 'sc-cambio',
+    name: 'SC Cambio',
+    color: '#0ea5e9',
+    platforms: [
+      { id: 'ig', cls: 'plat-ig', label: 'IG', feed: 'Feed', stories: 'Stories' }
+    ],
+    noFinanceiro: true
+  },
+  {
     id: 'capfi',
     name: 'Capfi',
     color: '#f97316',
@@ -11927,7 +11936,7 @@ function refreshAgendaPage() {
 
 const CALENDARIO_METAS = {
   'lios': 5, 'fabi': 5, 'localize': 3,
-  'davi': 3, 'keli': 3, 'dna-movement': 3, 'ceus-abertos': 4, 'sc-conecta': 3,
+  'davi': 3, 'keli': 3, 'sc-conecta': 3, 'sc-cambio': 3,
 };
 
 function weekdaysInMonth(y, m) {
