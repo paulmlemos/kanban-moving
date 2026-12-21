@@ -450,3 +450,4 @@ Tudo abaixo publicado em kanban.movingg.com.br (scp com OK da Priscila) e commit
 - Painel Calendários: saíram Céus Abertos e DNA Movement da porcentagem (cadastros e dados mantidos); entrou SC Cambio.
 - SC Cambio cadastrada no CLIENTS (`sc-cambio`, IG, sem financeiro, meta 3/semana presumida).
 - Publicado em produção.
+- DNA Movement retirado do quadro semanal de postagens (`hideFromBoard`), publicado em produção.
