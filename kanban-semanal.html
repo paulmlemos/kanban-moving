@@ -5925,6 +5925,7 @@ function addTask(clientId, text, desc, dueDate, assignees, recurrence, urgency, 
 }
 
 function toggleTask(clientId, id) {
+  if (clientId === 'canais-dark') { darkConcluir(id); return; }
   const tasks = loadTasks(clientId);
   const t = tasks.find(t => t.id === id);
   if (t) {
@@ -6512,6 +6513,7 @@ buildTasksGrid();
   };
 
   window.openTwTaskModal = function (clientId, taskId) {
+    if (clientId === 'canais-dark') { darkAbrir(taskId); return; }
     const task = loadTasks(clientId).find(t => t.id === taskId);
     if (!task) return;
     const client = [...CLIENTS, MOVING_CLIENT].find(c => c.id === clientId);
@@ -6984,6 +6986,8 @@ function getAllTasksFlat(userFilter, ignoreGroup) {
       out.push({ clientId: client.id, clientName: client.name, clientColor: client.color, task });
     });
   });
+  // Vídeos dos Canais Dark com responsável (projeção: o vídeo continua sendo um registro só)
+  (typeof darkTasks === 'function' ? darkTasks() : []).forEach(({ client, task }) => out.push({ clientId: client.id, clientName: client.name, clientColor: client.color, task }));
   if (userFilter && userFilter !== 'all') {
     out = out.filter(e => (e.task.assignees || []).includes(userFilter));
   }
@@ -9825,6 +9829,11 @@ function refreshDashboard() {
   // — Tarefas por usuário (clientes + Vento Marketing) —
   const userTaskData = {};
   USERS.forEach(u => { userTaskData[u.id] = { overdue: [], today: [] }; });
+  (typeof darkTasks === 'function' ? darkTasks() : []).filter(x => !x.task.done && x.task.dueDate).forEach(x => x.task.assignees.forEach(uid => {
+    if (!userTaskData[uid]) return;
+    if (x.task.dueDate < todayISO) userTaskData[uid].overdue.push(x);
+    else if (x.task.dueDate === todayISO || x.task.dueDate === tomorrowISO) userTaskData[uid].today.push(x);
+  }));
   [...CLIENTS, MOVING_CLIENT].forEach(c => {
     loadTasks(c.id).filter(t => !t.done && t.dueDate).forEach(t => {
       (t.assignees||[]).forEach(uid => {
@@ -9918,6 +9927,7 @@ function refreshDashboard() {
   [...CLIENTS, MOVING_CLIENT].forEach(c => {
     loadTasks(c.id).forEach(t => t.done ? allDone++ : allPending++);
   });
+  (typeof darkTasks === 'function' ? darkTasks() : []).forEach(x => x.task.done ? allDone++ : allPending++);
   const clientCount = CLIENTS.filter(c => !c.isPersonal).length;
 
   // — Edições —
@@ -11667,6 +11677,11 @@ function computeHojeForUser(userId) {
       else if (t.dueDate < todayISO && !t.done) overdue.push({ client: c, task: t });
     });
   });
+  (typeof darkTasks === 'function' ? darkTasks() : []).forEach(x => {
+    if (!x.task.dueDate || !x.task.assignees.includes(userId)) return;
+    if (x.task.dueDate === todayISO) dueToday.push(x);
+    else if (x.task.dueDate < todayISO && !x.task.done) overdue.push(x);
+  });
   return { today, todayISO, dueToday, overdue };
 }
 
@@ -11803,6 +11818,7 @@ function refreshHoje() {
       strip.querySelectorAll('.hoje-chip').forEach(el => {
         el.addEventListener('click', (e) => {
           if (e.target.closest('.hoje-chip-cb')) return;
+          if (el.dataset.c === 'canais-dark') { darkAbrir(el.querySelector('[data-hoje-cb]').dataset.hojeCb.split('|')[1]); return; }
           selectClient(el.dataset.c);
         });
       });
@@ -11854,6 +11870,15 @@ function computeAgendaDay(iso) {
       if (sameDay) owners.forEach(uid => tasksByUser[uid].push({ client: c, task: t }));
       tasks.push({ client: c, task: t, overdue, owners });
     });
+  });
+  (typeof darkTasks === 'function' ? darkTasks() : []).forEach(({ client, task }) => {
+    if (!task.dueDate) return;
+    const sameDay = task.dueDate === iso, overdue = iso === todayISO && task.dueDate < todayISO && !task.done;
+    if (!sameDay && !overdue) return;
+    const owners = task.assignees.filter(uid => tasksByUser[uid]);
+    if (!owners.length) return;
+    if (sameDay) owners.forEach(uid => tasksByUser[uid].push({ client, task }));
+    tasks.push({ client, task, overdue, owners });
   });
   tasks.sort((a, b) =>
     (b.overdue - a.overdue) || (a.task.done - b.task.done) || a.client.name.localeCompare(b.client.name));
@@ -11960,6 +11985,7 @@ function refreshAgendaDayCard(iso) {
     : '';
   tasksWrap.querySelectorAll('.agenda-task').forEach(row => row.addEventListener('click', (e) => {
     if (e.target.closest('.agenda-item-cb')) return;
+    if (row.dataset.c === 'canais-dark') { darkAbrir(row.querySelector('.agenda-item-cb').dataset.id); return; }
     selectClient(row.dataset.c);
   }));
   tasksWrap.querySelectorAll('[data-action="agenda-task-toggle"]').forEach(b => b.addEventListener('click', (e) => {
@@ -13668,6 +13694,7 @@ _subscribeToChanges();
       aviso(''); return true;
     } catch (e) {
       console.warn('[Canais Dark] gravação', e);
+      if (!document.querySelector('.main-tab.active .dk')) alert('Canais Dark: a alteração do vídeo não foi confirmada pelo servidor. Confira a conexão e tente de novo.');
       aviso(e && e.code === 'permission-denied' ? 'O banco recusou a gravação. A alteração não foi salva.' : 'A gravação ainda não foi confirmada pelo servidor. Mantenha esta página aberta até a conexão voltar.', 'erro');
       return false;
     }
@@ -13778,7 +13805,34 @@ _subscribeToChanges();
   }
   // Dado novo da outra pessoa não pode apagar o que está sendo digitado nem o card que está sendo arrastado.
   function ocupado() { const a = document.activeElement, r = root(); return !!arrasta || !!(r && a && r.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.name === 'titulo' && !a.value)); } // ideia rápida vazia não segura a tela: o card recém-criado precisa aparecer
-  function agenda() { if (ocupado()) adiado = true; else render(); }
+  function agenda() { if (ocupado()) adiado = true; else render(); geral(); }
+
+  // ── Ligação com as tarefas gerais (Início, Gestão de Tarefas, Agenda do Dia) ──
+  // Cada vídeo COM responsável vira uma tarefa só de exibição, calculada na hora: nada é copiado para
+  // mmtasks__. Ideias sem responsável ficam fora para não encher a lista. Após 7 dias sem resultado, a
+  // tarefa vira "Anotar resultado", vencendo no 7º dia.
+  function comoTarefa(v) {
+    const p = pendente(v), et = ETAPAS.find(e => e.id === v.etapa) || ETAPAS[0], c = canais().find(x => x.id === v.canalId);
+    let venc = /^\d{4}-\d{2}-\d{2}$/.test(v.data) ? v.data : '';
+    if (p && venc) { const d = new Date(venc + 'T00:00:00'); d.setDate(d.getDate() + 7); venc = isoFromDate(d); }
+    return { client: { id: 'canais-dark', name: 'Canais Dark' + (c ? ' · ' + c.nome : ''), color: corCanal(v.canalId) },
+      task: { id: v.id, text: p ? 'Anotar resultado: ' + v.titulo : 'Vídeo: ' + v.titulo + ' (' + et.name + ')', desc: '', done: v.etapa === 'publicado' && !p, dueDate: venc, assignees: [v.responsavel], recurrence: '', urgency: v.prioridade === 'Alta' ? 'alta' : '', groupId: '' } };
+  }
+  window.darkTasks = () => videos().filter(v => /^[\w-]+$/.test(v.id) && USERS.some(u => u.id === v.responsavel)).map(comoTarefa);
+  window.darkAbrir = id => abrir('video', id);
+  // Concluir a tarefa = publicar o vídeo. Já publicado, abre o vídeo (anotar resultado ou mudar a etapa).
+  window.darkConcluir = id => {
+    const v = acha(id); if (!v) return;
+    if (v.etapa === 'publicado') { abrir('video', id); return; }
+    if (confirm(`Marcar "${v.titulo}" como publicado?`)) mover(id, 'publicado');
+  };
+  function geral() {
+    const t = (document.querySelector('.main-tab.active') || {}).id;
+    refreshDashboard(); // sempre: trocar para o Início não recalcula estes contadores
+    if (t === 'main-inicio') refreshHoje();
+    else if (t === 'main-tarefas') { refreshHoje(); renderActiveTaskView(); }
+    else if (t === 'main-agenda') refreshAgendaPage();
+  }
   function liberar() { setTimeout(() => { if (adiado && !ocupado()) render(); }, 150); }
 
   // ── Ações ───────────────────────────────────────────────────────────────
@@ -13969,6 +14023,7 @@ Use apenas links reais que você abriu. No máximo 100 itens.`;
   // A aba salva é restaurada antes de este script existir: abre agora se for uma das nossas.
   const salva = localStorage.getItem('mmuiActiveTab') || '';
   if (TELAS[salva]) window.darkOpen(salva);
+  else { inicia(); if (LOCAL) geral(); } // as telas gerais também mostram os vídeos
 })();
 </script>
 </body>

@@ -9,7 +9,7 @@ acionável: último estado validado + próximo passo crítico. Histórico comple
 Regras de segurança do deploy (Firebase de produção, scp, etc.) estão no `CLAUDE.md` da raiz do
 repo — leitura obrigatória antes de qualquer commit que mexa em dado ou deploy.
 
-## Atualização 2026-12-28 — Claude (com Paul): módulo Canais Dark (em branch, SEM deploy)
+## Atualização 2026-12-28 — Claude (com Paul): módulo Canais Dark (publicado) e ligação com as tarefas (em branch)
 
 Origem: Claude (com Paul)
 
@@ -17,10 +17,11 @@ Origem: Claude (com Paul)
 - **Feito:** grupo "Canais Dark" no menu (Produção, Calendário, Resultados, Canais, Ofertas), num `<script>` próprio no fim do arquivo. Reaproveita `.pb-*`, `.tvc-*`, `.proj-modal*` e `.tw-chk-*`. Importação de referências por JSON colado, com prévia. Camadas 1 e 2 não foram alteradas.
 - **Visual do quadro (pedido do Paul, referência Notion):** coluna tonal por etapa, etiqueta com bolinha, "+ Novo vídeo" em cada coluna e "Mover…" só ao passar o mouse. Vale só para `.dk-board`; o Quadro de posts não mudou.
 - **Dados novos:** `dark__canais`, `dark__ofertas` e `dark__videos__AAAAMM` em `kanban_clients` (ver decisoes.md). O botão Backup não cobre esses dados: usar "Exportar dados" na tela Canais.
-- **Teste:** `cd tests && npm install && npm test` (17 testes, banco simulado). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
-- **Não testado:** gravação no Firestore real. As regras não estão no repo; o módulo usa o mesmo formato de documento do Chat Interno.
+- **Teste:** `cd tests && npm install && npm test` (22 testes, banco simulado; um arquivo por vez). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
+- **Deploy** com "sim" de Paul e Priscila (informado pelo Paul): commit `59c2fe9`, backup `/var/www/kanban/index.html.bak-2026-12-28`, `cmp` local = servidor. Gravação no Firestore real testada com o documento temporário `dark__teste`, já removido.
+- **Ligação com tarefas gerais (pedido do Paul, AINDA SEM deploy):** vídeo com responsável aparece no Início, na Gestão de Tarefas e na Agenda do Dia. É projeção (`darkTasks()`), não cópia em `mmtasks__`. Concluir a tarefa publica o vídeo, com confirmação. Após 7 dias sem resultado vira "Anotar resultado".
 - **Para desfazer:** voltar o HTML anterior e, se quiser, apagar os documentos `dark__*`.
-- **Próximo passo crítico:** Paul revisar localmente; deploy só com o "sim" da Priscila; depois cadastrar os dois canais iniciais pelo botão da tela Canais.
+- **Próximo passo crítico:** "sim" para publicar a ligação com as tarefas; cadastrar os dois canais iniciais pelo botão da tela Canais.
 
 ## Atualização 2026-12-13 — Claude (com Priscila): Quadro de posts na aba Conteúdos de cada cliente
 

@@ -37,7 +37,11 @@ export async function iniciar({ local = false } = {}) {
   origem = `http://localhost:${servidor.address().port}`;
   navegador = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : { channel: 'chrome' });
 }
-export async function encerrar() { await navegador?.close(); servidor.closeAllConnections(); await new Promise(r => servidor.close(r)); }
+export async function encerrar() { 
+  // O Chrome às vezes demora a fechar: os testes já terminaram, então não esperamos mais que 5 s.
+  await Promise.race([navegador?.close(), new Promise(r => setTimeout(r, 5000))]);
+  servidor.closeAllConnections(); await new Promise(r => servidor.close(r));
+ }
 
 export async function abrir({ banco = {}, aba = 'dark-producao', viewport = { width: 1440, height: 900 }, falso = true, celular = false } = {}) {
   const ctx = await navegador.newContext({ viewport, acceptDownloads: true, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR', hasTouch: celular, isMobile: celular });
