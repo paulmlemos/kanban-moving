@@ -15,8 +15,9 @@ Origem: Claude (com Paul)
 
 - **Pedido:** gerenciar a produção de vídeos dos canais dark (canais, ofertas e vídeos), com quadro, calendário e resultados.
 - **Feito:** grupo "Canais Dark" no menu (Produção, Calendário, Resultados, Canais, Ofertas), num `<script>` próprio no fim do arquivo. Reaproveita `.pb-*`, `.tvc-*`, `.proj-modal*` e `.tw-chk-*`. Importação de referências por JSON colado, com prévia. Camadas 1 e 2 não foram alteradas.
+- **Visual do quadro (pedido do Paul, referência Notion):** coluna tonal por etapa, etiqueta com bolinha, "+ Novo vídeo" em cada coluna e "Mover…" só ao passar o mouse. Vale só para `.dk-board`; o Quadro de posts não mudou.
 - **Dados novos:** `dark__canais`, `dark__ofertas` e `dark__videos__AAAAMM` em `kanban_clients` (ver decisoes.md). O botão Backup não cobre esses dados: usar "Exportar dados" na tela Canais.
-- **Teste:** `cd tests && npm install && npm test` (16 testes, banco simulado). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
+- **Teste:** `cd tests && npm install && npm test` (17 testes, banco simulado). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
 - **Não testado:** gravação no Firestore real. As regras não estão no repo; o módulo usa o mesmo formato de documento do Chat Interno.
 - **Para desfazer:** voltar o HTML anterior e, se quiser, apagar os documentos `dark__*`.
 - **Próximo passo crítico:** Paul revisar localmente; deploy só com o "sim" da Priscila; depois cadastrar os dois canais iniciais pelo botão da tela Canais.

@@ -65,6 +65,13 @@ test('produção: ordem por data, filtros por canal e responsável, e seletor Mo
   assert.equal((await itens(p)).find(v => v.id === 'b').data, dia(5)); await ctx.close();
 });
 
+test('botão Novo vídeo da coluna cria o vídeo naquela etapa', async () => {
+  const { p, ctx } = await abrir({ banco: base() });
+  await p.click('[data-etapa="edicao"] .dk-novo'); assert.equal(await p.inputValue('[data-k="etapa"]'), 'edicao');
+  await p.fill('#dkModal .proj-modal-title-input', 'Direto na edição'); await grava(p); await p.waitForSelector('[data-etapa="edicao"] .pb-card');
+  assert.deepEqual(await naEtapa(p, 'edicao'), ['Direto na edição']); await ctx.close();
+});
+
 test('resultados: só publicados, maior view primeiro, e destaque a partir de 7 dias', async () => {
   const pub = d => video({ etapa: 'publicado', ...d });
   const { p, ctx } = await abrir({ aba: 'dark-resultados', banco: base({ a: pub({ titulo: 'sete', data: dia(-7), views: 10 }), b: pub({ titulo: 'seis', data: dia(-6), views: 900 }), c: pub({ titulo: 'anotado', data: dia(-20), views: 50, resultado: 'Repetir' }), d: video({ titulo: 'não publicado', data: dia(-30), views: 9999 }) }) });

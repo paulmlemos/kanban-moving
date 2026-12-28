@@ -4061,7 +4061,29 @@
     .dk-aviso.erro { background: #fdecea; color: #b42318; }
     .dk-aviso.info { background: var(--sand); color: var(--text); }
     .dk-board { grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px; }
-    .dk-board .pb-card { cursor: pointer; }
+    /* quadro: coluna tonal na cor da etapa, etiqueta com bolinha e cartão branco sem borda pesada */
+    .dk-board .pb-col { background: color-mix(in srgb, var(--pb-color) 9%, #FCFBF8); border: 0; border-radius: var(--radius-md); padding: 8px; gap: 8px; }
+    .dk-board .pb-col.pb-over { background: color-mix(in srgb, var(--pb-color) 20%, #FCFBF8); box-shadow: 0 0 0 1.5px var(--pb-color) inset; }
+    .dk-board .pb-col-head { padding: 0; min-height: 26px; justify-content: flex-start; }
+    .dk-board .pb-col-name { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; font-size: 11.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--pb-color) 72%, #122A1E); background: color-mix(in srgb, var(--pb-color) 20%, #fff); border-radius: 999px; padding: 3px 10px 3px 8px; }
+    .dk-board .pb-col-name::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--pb-color); flex-shrink: 0; }
+    .dk-board .pb-col-count { background: none; padding: 0; font-size: 11.5px; font-weight: 600; color: color-mix(in srgb, var(--pb-color) 72%, #122A1E); }
+    .dk-board .pb-list { padding: 0; gap: 8px; min-height: 0; }
+    .dk-board .pb-list:empty { display: none; }
+    .dk-board .pb-card { position: relative; cursor: pointer; border: 1px solid rgba(18,42,30,.07); border-radius: 10px; padding: 10px; box-shadow: 0 1px 2px rgba(18,42,30,.05); transition: box-shadow .15s, border-color .15s; }
+    .dk-board .pb-card:hover { border-color: color-mix(in srgb, var(--pb-color) 45%, transparent); box-shadow: 0 4px 12px -3px rgba(18,42,30,.14); }
+    .dk-board .pb-card-title { font-size: 12.5px; line-height: 1.35; }
+    .dk-board .dk-link:hover { text-decoration: none; }
+    .dk-board .dk-link:focus-visible, .dk-novo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+    .dk-canal { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; color: var(--text); }
+    .dk-canal::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--dk-c); flex-shrink: 0; }
+    .dk-novo { font: 600 12px 'Inter', sans-serif; text-align: left; padding: 9px 10px; border-radius: 10px; cursor: pointer; background: transparent; color: color-mix(in srgb, var(--pb-color) 78%, #122A1E); border: 1px solid color-mix(in srgb, var(--pb-color) 28%, transparent); transition: background .15s; }
+    .dk-novo:hover { background: color-mix(in srgb, var(--pb-color) 13%, #fff); }
+    /* com mouse, "Mover…" só aparece ao passar ou focar; no toque fica sempre visível */
+    @media (hover: hover) {
+      .dk-board .pb-card-foot { position: absolute; right: 6px; bottom: 6px; margin: 0; opacity: 0; transition: opacity .12s; }
+      .dk-board .pb-card:hover .pb-card-foot, .dk-board .pb-card:focus-within .pb-card-foot { opacity: 1; }
+    }
     .dk-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; font-size: 10px; color: var(--text-dim); align-items: center; }
     .dk-tag { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 9px; color: #fff; }
     .dk-tag.soft { color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border-2); }
@@ -13522,10 +13544,10 @@ _subscribeToChanges();
   const LOCAL = window.MM_LOCAL === true; // ligado só por tools/servidor-local.mjs
 
   const ETAPAS = [
-    { id: 'ideia', name: 'Ideia', color: '#64748b' }, { id: 'roteiro', name: 'Roteiro', color: '#a16207' },
-    { id: 'cenas', name: 'Gerando cenas', color: '#c2410c' }, { id: 'edicao', name: 'Edição', color: '#2563eb' },
-    { id: 'revisao', name: 'Revisão', color: '#7c3aed' }, { id: 'agendado', name: 'Agendado', color: '#be185d' },
-    { id: 'publicado', name: 'Publicado', color: '#15803d' },
+    { id: 'ideia', name: 'Ideia', color: '#66705f' }, { id: 'roteiro', name: 'Roteiro', color: '#96690f' },
+    { id: 'cenas', name: 'Gerando cenas', color: '#b0532a' }, { id: 'edicao', name: 'Edição', color: '#33698c' },
+    { id: 'revisao', name: 'Revisão', color: '#6f5b90' }, { id: 'agendado', name: 'Agendado', color: '#9c4a63' },
+    { id: 'publicado', name: 'Publicado', color: '#2b7a4b' },
   ];
   const ST_CANAL = ['Planejando', 'Aquecendo', 'Ativo', 'Pausado'];
   const PLATS = ['Instagram', 'TikTok', 'Pinterest', 'YouTube', 'Facebook'];
@@ -13692,7 +13714,7 @@ _subscribeToChanges();
     const cs = canais(), nomes = Object.fromEntries(cs.map(c => [c.id, c.nome])), l = ordenaProducao(filtra(videos(), F)), d0 = hoje();
     const card = (v, et) => `<div class="pb-card" draggable="true" data-video="${E(v.id)}" style="--pb-color:${et.color}">
         <div class="pb-card-top"><button class="dk-link pb-card-title" data-act="video" data-id="${E(v.id)}">${E(v.titulo)}</button>${v.prioridade === 'Alta' ? '<span class="dk-tag dk-alta">Alta</span>' : ''}</div>
-        <div class="dk-meta">${v.canalId ? `<span class="dk-tag" style="background:${corCanal(v.canalId)}">${E(nomes[v.canalId] || 'Canal removido')}</span>` : '<span>Sem canal</span>'}
+        <div class="dk-meta">${v.canalId ? `<span class="dk-canal" style="--dk-c:${corCanal(v.canalId)}">${E(nomes[v.canalId] || 'Canal removido')}</span>` : '<span>Sem canal</span>'}
           ${v.responsavel ? `<span>${E(nomeUser(v.responsavel))}</span>` : ''}${v.data ? `<span class="${v.data < d0 && v.etapa !== 'publicado' ? 'dk-late' : ''}">${dataBR(v.data)}</span>` : ''}</div>
         ${pendente(v) ? '<div class="dk-meta"><span class="dk-late">Anotar resultado</span></div>' : ''}
         <div class="pb-card-foot"><select class="pb-move" data-mover="${E(v.id)}" aria-label="Mover para outra etapa">${opts(ETAPAS.filter(e => e.id !== et.id).map(e => [e.id, e.name]), '', 'Mover…')}</select></div>
@@ -13701,7 +13723,7 @@ _subscribeToChanges();
       `<form class="dk-quick" data-form="ideia"><input class="dk-in" name="titulo" maxlength="200" placeholder="Ideia rápida: título do vídeo" aria-label="Título da ideia" autocomplete="off">
         <select class="dk-in" name="canal" aria-label="Canal da ideia">${opts(cs.map(c => [c.id, c.nome]), F.canal, 'Canal')}</select><button class="dk-btn pri">Adicionar</button></form>` + filtros(true) +
       `<div class="pb-board dk-board">${ETAPAS.map(et => { const it = l.filter(v => v.etapa === et.id); return `<div class="pb-col" data-etapa="${et.id}" style="--pb-color:${et.color}">
-        <div class="pb-col-head"><span class="pb-col-name">${et.name}</span><span class="pb-col-count">${it.length}</span></div><div class="pb-list">${it.map(v => card(v, et)).join('')}</div></div>`; }).join('')}</div>`;
+        <div class="pb-col-head"><span class="pb-col-name">${et.name}</span><span class="pb-col-count">${it.length}</span></div><div class="pb-list">${it.map(v => card(v, et)).join('')}</div><button class="dk-novo" data-act="video-novo" data-na-etapa="${et.id}" aria-label="Novo vídeo em ${et.name}">+ Novo vídeo</button></div>`; }).join('')}</div>`;
   }
 
   function telaCalendario() {
@@ -13779,7 +13801,7 @@ _subscribeToChanges();
       const a = b.dataset.act, id = b.dataset.id;
       if (a === 'importar') abrirImport(); else if (a === 'exportar') baixar();
       else if (a === 'iniciais') { b.disabled = true; grava(DOC_CANAIS, Object.fromEntries(INICIAIS.map(({ id, ...c }, i) => [id, novoCanal({ ...c, createdAt: Date.now() + i })]))); }
-      else if (a === 'video-novo') abrir('video'); else if (a === 'canal-novo') abrir('canal'); else if (a === 'oferta-nova') abrir('oferta');
+      else if (a === 'video-novo') abrir('video', null, b.dataset.naEtapa ? { etapa: b.dataset.naEtapa } : {}); else if (a === 'canal-novo') abrir('canal'); else if (a === 'oferta-nova') abrir('oferta');
       else abrir(a, id);
     });
     el.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.tvc-pill')) { ev.preventDefault(); ev.target.click(); } });
@@ -13840,8 +13862,8 @@ _subscribeToChanges();
     ov.classList.add('open'); document.body.style.overflow = 'hidden'; ov.scrollTop = y;
   }
   function itemAtual(tipo, id) { return tipo === 'video' ? acha(id) : (tipo === 'canal' ? canais() : ofertas()).find(x => x.id === id); }
-  function abrir(tipo, id) {
-    const base = tipo === 'video' ? novoVideo(F.canal && F.canal !== '-' ? { canalId: F.canal } : {}) : tipo === 'canal' ? novoCanal() : novaOferta();
+  function abrir(tipo, id, ini) {
+    const base = tipo === 'video' ? novoVideo({ ...(F.canal && F.canal !== '-' ? { canalId: F.canal } : {}), ...ini }) : tipo === 'canal' ? novoCanal() : novaOferta();
     let cur = base;
     if (id) { const it = itemAtual(tipo, id); if (!it) return; const { id: _i, _doc, ...d } = it; cur = { ...base, cenas: [], checklist: [], createdAt: 0, ...clone(d) }; if (tipo !== 'video') { delete cur.cenas; delete cur.checklist; } else cur.roteiro = { ...base.roteiro, ...cur.roteiro }; }
     M = { tipo, id: id || null, orig: clone(cur), cur }; ov.scrollTop = 0; desenha();
