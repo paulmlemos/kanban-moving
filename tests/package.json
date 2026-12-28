@@ -1,0 +1,7 @@
+{
+  "name": "kanban-moving-testes",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-concurrency=1 --test-timeout=60000 --test-force-exit" },
+  "devDependencies": { "playwright-core": "1.59.1" }
+}

@@ -4041,6 +4041,88 @@
       .chat-msg { max-width: 86%; }
     }
   </style>
+  <style>
+    /* ── CANAIS DARK ──────────────────────────────────────────── (reaproveita .pb-*, .proj-*, .tvc-* e .tw-chk-*) */
+    .dk { padding: 20px; min-width: 0; }
+    .dk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .dk-bar .dk-sp { flex: 1; }
+    .dk-in { font-family: inherit; font-size: 12px; color: var(--text); background: var(--surface); border: 1px solid var(--border-2); border-radius: var(--radius-sm); padding: 7px 10px; min-width: 0; }
+    .dk-in:focus { outline: none; border-color: var(--accent); }
+    .dk-quick { display: flex; gap: 8px; margin-bottom: 14px; }
+    .dk-quick input { flex: 1; }
+    .dk-btn { font: 600 12px 'Inter', sans-serif; border-radius: var(--radius-sm); padding: 7px 13px; cursor: pointer; border: 1px solid var(--border-2); background: var(--surface); color: var(--text); }
+    .dk-btn:hover { background: var(--surface-2); }
+    .dk-btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .dk-btn.pri:hover { background: var(--accent-hover); }
+    .dk-btn.del { color: #b42318; border-color: rgba(180,35,24,.35); }
+    .dk-btn:disabled { opacity: .5; cursor: default; }
+    .dk-aviso { display: none; margin-bottom: 12px; padding: 9px 13px; border-radius: var(--radius-sm); font-size: 12px; line-height: 1.45; }
+    .dk-aviso.on { display: block; }
+    .dk-aviso.erro { background: #fdecea; color: #b42318; }
+    .dk-aviso.info { background: var(--sand); color: var(--text); }
+    .dk-board { grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 8px; }
+    .dk-board .pb-card { cursor: pointer; }
+    .dk-meta { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; font-size: 10px; color: var(--text-dim); align-items: center; }
+    .dk-tag { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 9px; color: #fff; }
+    .dk-tag.soft { color: var(--text-dim); background: var(--surface-2); border: 1px solid var(--border-2); }
+    .dk-alta { background: #b42318; }
+    .dk-late { color: #b42318; font-weight: 700; }
+    .dk-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+    .dk-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .dk-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); background: var(--surface-2); padding: 9px 10px; white-space: nowrap; }
+    .dk-table td { padding: 8px 10px; border-top: 1px solid var(--border); vertical-align: middle; }
+    .dk-table tr.pend td { background: #fff6e5; }
+    .dk-table .dk-in { padding: 5px 7px; }
+    .dk-table input.dk-in { width: 92px; }
+    .dk-link { background: none; border: 0; padding: 0; font: 600 12px 'Inter', sans-serif; color: var(--text); cursor: pointer; text-align: left; }
+    .dk-link:hover { text-decoration: underline; }
+    .dk-a { color: var(--text); font-weight: 600; word-break: break-word; }
+    .dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .dk-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--dk-c, var(--accent)); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 8px; }
+    .dk-nums { display: flex; gap: 16px; }
+    .dk-nums b { display: block; font-size: 17px; }
+    .dk-nums span { font-size: 10px; color: var(--text-dim); }
+    .dk-empty { padding: 34px 16px; text-align: center; color: var(--text-dim); background: var(--surface); border: 1px dashed var(--border-2); border-radius: var(--radius-md); }
+    .dk-ov.proj-modal-ov { background: rgba(18,42,30,.55); }
+    .dk-ov .proj-modal { width: 760px; box-shadow: var(--shadow-pop); }
+    .dk-ov .proj-modal-title-input::placeholder { color: var(--text-faint); }
+    .dk-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .dk-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .dk-f.w { grid-column: 1 / -1; }
+    .dk-f > span { font-size: 10px; font-weight: 600; color: var(--text-dim); }
+    .dk-f textarea { resize: vertical; line-height: 1.5; }
+    .dk-sec { grid-column: 1 / -1; font: 700 13px 'Inter', sans-serif; padding-top: 10px; border-top: 1px solid var(--border); }
+    .dk-checks { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; }
+    .dk-cena-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .dk-cena-top b { flex: 1; font-size: 11px; }
+    .dk-mini { font: 600 11px 'Inter', sans-serif; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--border-2); background: var(--surface); color: var(--text-dim); cursor: pointer; }
+    .dk-ov .tw-chk-del { opacity: 1; }
+    .dk-err { color: #b42318; font-size: 12px; font-weight: 600; min-height: 15px; }
+    .dk-code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+    @media (max-width: 700px) {
+      .dk { padding: 12px; }
+      .dk-quick { flex-wrap: wrap; }
+      .dk-quick input { flex: 1 1 100%; }
+      .dk-quick select { flex: 1; }
+      .dk-board { grid-template-columns: repeat(7, 82vw); scroll-snap-type: x proximity; }
+      .dk-board .pb-col { scroll-snap-align: start; }
+      .dk-board .pb-move { max-width: none; padding: 6px 8px; font-size: 12px; }
+      .dk-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .dk-ov.proj-modal-ov { padding: 0; }
+      .dk-ov .proj-modal { width: 100%; max-width: 100%; padding: 18px 14px; border-radius: 0; min-height: 100vh; }
+      .dk .dk-in, .dk-ov .dk-in { font-size: 16px; } /* menor que 16px faz o iPhone dar zoom no campo */
+      .dk-cal .tvc-grid { grid-template-columns: 1fr; }
+      .dk-cal .tvc-wd, .dk-cal .tvc-day.vazio { display: none; }
+      .dk-cal .tvc-day { min-height: 0; padding: 10px; }
+      .dk-cal .tvc-pill { font-size: 12px; padding: 6px 10px; }
+      /* resultados viram cartões */
+      .dk-table thead { display: none; }
+      .dk-table, .dk-table tbody, .dk-table tr, .dk-table td { display: block; }
+      .dk-table tr { padding: 10px 4px; border-top: 1px solid var(--border-2); }
+      .dk-table td { border: 0; padding: 4px 10px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .dk-table td::before { content: attr(data-l); font-size: 10px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+    }
+  </style>
 </head>
 <body>
 
@@ -4156,6 +4238,14 @@
     <div class="sb-sub-list" id="sbSubRedesSociais" data-group="redes-sociais">
       <button class="sb-sub-item" data-main-tab="postagens">Gestão de Postagens</button>
       <button class="sb-sub-item" data-main-tab="calendarios">Calendários</button>
+    </div>
+    <button class="sb-tab" data-group-btn="canais-dark"><svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></svg><span>Canais Dark</span></button>
+    <div class="sb-sub-list" id="sbSubCanaisDark" data-group="canais-dark">
+      <button class="sb-sub-item" data-main-tab="dark-producao">Produção</button>
+      <button class="sb-sub-item" data-main-tab="dark-calendario">Calendário</button>
+      <button class="sb-sub-item" data-main-tab="dark-resultados">Resultados</button>
+      <button class="sb-sub-item" data-main-tab="dark-canais">Canais</button>
+      <button class="sb-sub-item" data-main-tab="dark-ofertas">Ofertas</button>
     </div>
     <button class="sb-tab" data-main-tab="trafego"><svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span>Gestão de Tráfego Pago</span></button>
     <button class="sb-tab" data-main-tab="clientes"><svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Clientes</span></button>
@@ -4467,6 +4557,13 @@
 </div>
 
 <!-- TAB: ADMINISTRATIVO -->
+<!-- TABS: CANAIS DARK — conteúdo montado pelo script CANAIS DARK (documentos dark__* em kanban_clients) -->
+<div class="main-tab" id="main-dark-producao"></div>
+<div class="main-tab" id="main-dark-calendario"></div>
+<div class="main-tab" id="main-dark-resultados"></div>
+<div class="main-tab" id="main-dark-canais"></div>
+<div class="main-tab" id="main-dark-ofertas"></div>
+
 <!-- TAB: CHAT INTERNO — uma sala por cliente (documentos chat__AAAAMM__cliente em kanban_clients, ver script CHAT INTERNO) -->
 <div class="main-tab" id="main-chat">
   <div class="chat-wrap" id="chatWrap">
@@ -11224,6 +11321,7 @@ function switchMainTab(tab) {
   if (tab === 'agenda') { refreshAgendaPage(); }
   if (tab === 'calendarios') { refreshCalendarioPage(); }
   if (tab === 'chat' && typeof chatOpen === 'function') { chatOpen(); }
+  if (tab.startsWith('dark-') && typeof darkOpen === 'function') { darkOpen(tab); }
   if (tab === 'clientes') {
     // mostra cards, esconde seções individuais
     restoreCliGrids();
@@ -13403,6 +13501,452 @@ _subscribeToChanges();
   $('chatBack').addEventListener('click', function () { $('chatWrap').classList.remove('in-room'); });
 
   renderList(); startMeta();
+})();
+</script>
+<script>
+// ── CANAIS DARK ───────────────────────────────────────────────────────────
+// Produção de vídeos dos canais sem rosto. Documentos próprios DENTRO de kanban_clients (mesmo
+// motivo do Chat Interno: as regras do Firestore só liberam essa coleção):
+//   dark__canais            -> { itens: { [id]: canal } }
+//   dark__ofertas           -> { itens: { [id]: oferta } }
+//   dark__videos__AAAAMM    -> { itens: { [id]: video } }   (mês em que o vídeo foi CRIADO)
+// Vídeos agrupados por mês, e não um documento por vídeo, porque o sync lê a coleção inteira a cada
+// abertura: centenas de documentos multiplicariam as leituras. Sem o campo "data", o sync (Camada 1)
+// ignora tudo aqui. Cada gravação envia só os campos alterados (set com merge), então Paul e Priscila
+// podem editar ao mesmo tempo sem um apagar o outro. Somas por canal são calculadas, nunca gravadas.
+// NUNCA guardar senhas de canais aqui: o banco é legível por fora do sistema.
+(function () {
+  const COL = 'kanban_clients', PRE = 'dark__', DOC_CANAIS = 'dark__canais', DOC_OFERTAS = 'dark__ofertas', PRE_VID = 'dark__videos__';
+  const LIMITE_DOC = 700 * 1024; // folga antes do 1MB do Firestore: acima disso abre dark__videos__AAAAMM_2
+  const K_LOCAL = 'mmui_darklocal', K_DRAFT = 'mmui_darkdraft', K_FILTRO = 'mmui_darkfiltro'; // mmui: nunca sincroniza
+  const LOCAL = window.MM_LOCAL === true; // ligado só por tools/servidor-local.mjs
+
+  const ETAPAS = [
+    { id: 'ideia', name: 'Ideia', color: '#64748b' }, { id: 'roteiro', name: 'Roteiro', color: '#a16207' },
+    { id: 'cenas', name: 'Gerando cenas', color: '#c2410c' }, { id: 'edicao', name: 'Edição', color: '#2563eb' },
+    { id: 'revisao', name: 'Revisão', color: '#7c3aed' }, { id: 'agendado', name: 'Agendado', color: '#be185d' },
+    { id: 'publicado', name: 'Publicado', color: '#15803d' },
+  ];
+  const ST_CANAL = ['Planejando', 'Aquecendo', 'Ativo', 'Pausado'];
+  const PLATS = ['Instagram', 'TikTok', 'Pinterest', 'YouTube', 'Facebook'];
+  const ST_OFERTA = ['Testando', 'Validada', 'Descartada'];
+  const TIPOS = ['Afiliado digital', 'Afiliado físico', 'Revenda', 'Produto próprio'];
+  const RESULTADOS = ['Escalar', 'Repetir', 'Descartar'];
+  const CHECKLIST = ['Personagem e cenário iguais em todas as cenas', 'A fala começa logo no início, sem atraso', 'Legenda do vídeo revisada', 'CTA e link da oferta conferidos', 'Arquivo final salvo no Drive'];
+  const CORES = ['#743410', '#2563eb', '#15803d', '#7c3aed', '#be185d', '#0e7490', '#a16207', '#475569'];
+  const INICIAIS = [
+    { id: 'nossa-casa-de-tres', nome: 'Nossa Casa de Três', plataformas: ['Instagram', 'TikTok', 'Pinterest'], linkPerfil: 'https://www.instagram.com/nossacasadetres' },
+    { id: 'pratica-de-familia', nome: 'Prática de Família', plataformas: ['Instagram', 'TikTok'], linkPerfil: 'https://www.instagram.com/praticadefamilia' },
+  ];
+  const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+  // ── Regras puras (testadas em tests/) ───────────────────────────────────
+  const E = v => escHtml(String(v ?? ''));
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const hoje = () => isoFromDate(new Date());
+  const isUrl = u => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+  // Completa "instagram.com/x" com https://; devolve null quando não é um endereço web válido.
+  function ajustaUrl(u) {
+    u = String(u || '').trim(); if (!u) return '';
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(u) && /^[\w-]+(\.[\w-]+)+/.test(u)) u = 'https://' + u;
+    return isUrl(u) ? u : null;
+  }
+  function chaveUrl(u) {
+    try {
+      const x = new URL(u);
+      [...x.searchParams.keys()].forEach(k => { if (/^(utm_|igsh|fbclid|gclid|si$|feature$)/i.test(k)) x.searchParams.delete(k); });
+      x.searchParams.sort();
+      return (x.hostname.replace(/^(www|m)\./, '') + x.pathname.replace(/\/+$/, '') + x.search).replace(/^([^/?]+)/, h => h.toLowerCase());
+    } catch { return ''; }
+  }
+  function diasDesde(iso, ref) { return Math.round((Date.parse((ref || hoje()) + 'T00:00:00Z') - Date.parse(iso + 'T00:00:00Z')) / 864e5); }
+  function pendente(v, ref) { return v.etapa === 'publicado' && !!v.data && !v.resultado && diasDesde(v.data, ref) >= 7; }
+  function novoVideo(d) {
+    return { titulo: '', etapa: 'ideia', canalId: '', ofertaId: '', responsavel: '', data: '', prioridade: 'Normal', hook: '',
+      linkRef: '', linkArquivo: '', linkPublicado: '', views: null, vendas: null, resultado: '', obs: '',
+      roteiro: { desenvolvimento: '', cta: '' }, cenas: [{ id: uid(), texto: '' }, { id: uid(), texto: '' }], legenda: '',
+      checklist: CHECKLIST.map(text => ({ id: uid(), text, done: false })), createdAt: Date.now(), ...d };
+  }
+  const novoCanal = d => ({ nome: '', status: '', nicho: '', plataformas: [], meta: null, responsavel: '', estilo: '', linkPerfil: '', linkDrive: '', createdAt: Date.now(), ...d });
+  const novaOferta = d => ({ nome: '', status: '', tipo: '', plataforma: '', preco: null, comissao: null, cta: '', link: '', createdAt: Date.now(), ...d });
+  function somas(videos, canalId) {
+    return videos.filter(v => v.canalId === canalId).reduce((s, v) => ({ views: s.views + (Number(v.views) || 0), vendas: s.vendas + (Number(v.vendas) || 0), videos: s.videos + 1 }), { views: 0, vendas: 0, videos: 0 });
+  }
+  const ordenaProducao = l => l.slice().sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999') || (b.prioridade === 'Alta') - (a.prioridade === 'Alta') || (a.createdAt || 0) - (b.createdAt || 0));
+  const ordenaResultados = l => l.filter(v => v.etapa === 'publicado').sort((a, b) => (b.views ?? -1) - (a.views ?? -1) || (b.data || '').localeCompare(a.data || ''));
+  function filtra(l, f) {
+    return l.filter(v => (!f.canal || (f.canal === '-' ? !v.canalId : v.canalId === f.canal)) && (!f.resp || (f.resp === '-' ? !v.responsavel : v.responsavel === f.resp)));
+  }
+  // Só o que mudou, para não sobrescrever o que a outra pessoa editou no mesmo item.
+  function diff(orig, cur) {
+    const p = {};
+    Object.keys(cur).forEach(k => {
+      if (JSON.stringify(orig[k]) === JSON.stringify(cur[k])) return;
+      if (k === 'roteiro') { p[k] = {}; Object.keys(cur[k]).forEach(s => { if ((orig[k] || {})[s] !== cur[k][s]) p[k][s] = cur[k][s]; }); }
+      else p[k] = cur[k];
+    });
+    return p;
+  }
+  function semanaDe(iso) { // segunda a domingo
+    const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    const f = new Date(d); f.setDate(f.getDate() + 6); return [isoFromDate(d), isoFromDate(f)];
+  }
+  function lerReferencias(texto, canais, videos) {
+    texto = String(texto || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+    let l; try { l = JSON.parse(texto); } catch { throw new Error('O texto não é um JSON válido. Copie a resposta inteira da IA, do primeiro [ ao último ].'); }
+    if (l && !Array.isArray(l)) l = l.referencias;
+    if (!Array.isArray(l) || !l.length) throw new Error('Não encontrei nenhuma referência na lista.');
+    if (l.length > 100) throw new Error('São ' + l.length + ' referências. Importe no máximo 100 por vez.');
+    const vistos = new Set(videos.map(v => chaveUrl(v.linkRef)).filter(Boolean));
+    const txt = (v, n) => (v == null || typeof v === 'object') ? '' : String(v).trim().slice(0, n);
+    return l.map(r => {
+      r = r && typeof r === 'object' ? r : {};
+      const o = { titulo: txt(r.titulo, 200), canal: txt(r.canal, 120), linkRef: txt(r.link_referencia, 2000), hook: txt(r.hook, 500), obs: txt(r.observacao, 3000) };
+      const c = canais.find(x => norm(x.nome) === norm(o.canal)), url = ajustaUrl(o.linkRef);
+      if (!o.titulo) o.erro = 'sem título';
+      else if (!o.canal) o.erro = 'sem canal';
+      else if (!c) o.erro = 'canal não cadastrado';
+      else if (!url) o.erro = 'link inválido';
+      else if (vistos.has(chaveUrl(url))) o.erro = 'link repetido';
+      else { vistos.add(chaveUrl(url)); o.canalId = c.id; o.linkRef = url; }
+      return o;
+    });
+  }
+
+  // ── Armazenamento ───────────────────────────────────────────────────────
+  let docs = {}, pronto = false, iniciado = false, erroLeitura = false;
+  function merge(a, b) {
+    Object.entries(b).forEach(([k, v]) => {
+      if (v === undefined) delete a[k];
+      else if (v && typeof v === 'object' && !Array.isArray(v)) a[k] = merge(a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? a[k] : {}, v);
+      else a[k] = v;
+    });
+    return a;
+  }
+  const lista = docId => Object.entries((docs[docId] || {}).itens || {}).map(([id, v]) => ({ ...v, id }));
+  const canais = () => lista(DOC_CANAIS).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.nome.localeCompare(b.nome));
+  const ofertas = () => lista(DOC_OFERTAS).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const videos = () => Object.keys(docs).filter(d => d.startsWith(PRE_VID)).flatMap(d => lista(d).map(v => ({ ...v, _doc: d })));
+  function docNovoVideo() {
+    const base = PRE_VID + hoje().slice(0, 7).replace('-', '');
+    for (let n = 1; ; n++) { const id = n === 1 ? base : base + '_' + n; if (!docs[id] || new Blob([JSON.stringify(docs[id])]).size < LIMITE_DOC) return id; }
+  }
+  // itens: { [id]: patch | null }  (null apaga o item)
+  async function grava(docId, itens) {
+    if (LOCAL) {
+      const p = {}; Object.entries(itens).forEach(([id, v]) => { p[id] = v === null ? undefined : clone(v); });
+      docs[docId] = merge(docs[docId] || {}, { itens: p });
+      localStorage.setItem(K_LOCAL, JSON.stringify(docs)); agenda(); return true;
+    }
+    const p = {}; Object.entries(itens).forEach(([id, v]) => { p[id] = v === null ? firebase.firestore.FieldValue.delete() : v; });
+    try {
+      await _withTimeout(_fsdb.collection(COL).doc(docId).set({ itens: p }, { merge: true }), 10000);
+      aviso(''); return true;
+    } catch (e) {
+      console.warn('[Canais Dark] gravação', e);
+      aviso(e && e.code === 'permission-denied' ? 'O banco recusou a gravação. A alteração não foi salva.' : 'A gravação ainda não foi confirmada pelo servidor. Mantenha esta página aberta até a conexão voltar.', 'erro');
+      return false;
+    }
+  }
+  function inicia() {
+    if (iniciado || !(window.mmCurrentUser && window.mmCurrentUser())) return;
+    iniciado = true;
+    if (LOCAL) { try { docs = JSON.parse(localStorage.getItem(K_LOCAL) || '{}'); } catch { docs = {}; } pronto = true; aviso('Modo local: os dados deste módulo ficam só neste navegador e não vão para a produção.', 'info'); return; }
+    const fid = firebase.firestore.FieldPath.documentId();
+    _fsdb.collection(COL).where(fid, '>=', PRE).where(fid, '<', PRE + '\uf8ff').onSnapshot(s => {
+      s.docChanges().forEach(c => { if (c.type === 'removed') delete docs[c.doc.id]; else docs[c.doc.id] = c.doc.data() || {}; });
+      // Cache vazio sem conexão não é "nenhum dado": continua carregando.
+      if (!s.metadata.fromCache || Object.keys(docs).length) { pronto = true; if (erroLeitura) { erroLeitura = false; aviso(''); } }
+      else { erroLeitura = true; aviso('Sem conexão com o servidor. Os dados aparecem quando ela voltar.', 'erro'); }
+      agenda(); restaura();
+    }, e => { console.warn('[Canais Dark] leitura', e); iniciado = false; aviso('Não foi possível carregar os dados (' + (e.code || 'erro') + '). Abra a aba de novo para tentar outra vez.', 'erro'); });
+  }
+
+  // ── Telas ───────────────────────────────────────────────────────────────
+  let aba = '', mesCal = 0, avisoAtual = { t: '', c: '' }, adiado = false;
+  let F = { canal: '', resp: '' }; try { F = { ...F, ...JSON.parse(localStorage.getItem(K_FILTRO) || '{}') }; } catch { /* filtro padrão */ }
+  const root = () => document.getElementById('main-' + aba);
+  const opts = (l, sel, vazio) => (vazio != null ? `<option value="">${E(vazio)}</option>` : '') + l.map(o => { const [v, n] = Array.isArray(o) ? o : [o, o]; return `<option value="${E(v)}"${v === sel ? ' selected' : ''}>${E(n)}</option>`; }).join('');
+  const usuarios = () => USERS.map(u => [u.id, u.name]);
+  const nomeUser = id => (USERS.find(u => u.id === id) || {}).name || '';
+  const corCanal = id => { const i = canais().findIndex(c => c.id === id); return i < 0 ? '#64748b' : CORES[i % CORES.length]; };
+  const dataBR = iso => iso ? iso.split('-').reverse().join('/') : '';
+  const num = n => (Number(n) || 0).toLocaleString('pt-BR');
+  const reais = n => n == null ? '—' : Number(n).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const link = (u, t) => isUrl(u) ? `<a class="dk-a" href="${E(u)}" target="_blank" rel="noopener noreferrer">${E(t)}</a>` : '—';
+  const vazio = t => `<div class="dk-empty">${E(t)}</div>`;
+  const cabec = (t, extra) => `<div class="proj-hdr"><span class="proj-hdr-title">${E(t)}</span><div class="dk-bar" style="margin:0">${extra || ''}</div></div>`;
+
+  function aviso(t, c) {
+    avisoAtual = { t, c };
+    document.querySelectorAll('.dk-aviso[data-geral]').forEach(el => { el.className = 'dk-aviso' + (t ? ' on ' + c : ''); el.textContent = t; });
+  }
+  function filtros(comResp) {
+    return `<div class="dk-bar"><select class="dk-in" data-filtro="canal" aria-label="Filtrar por canal">${opts([...canais().map(c => [c.id, c.nome]), ['-', 'Sem canal']], F.canal, 'Todos os canais')}</select>
+      ${comResp ? `<select class="dk-in" data-filtro="resp" aria-label="Filtrar por responsável">${opts([...usuarios(), ['-', 'Sem responsável']], F.resp, 'Todos os responsáveis')}</select>` : ''}</div>`;
+  }
+
+  function telaProducao() {
+    const cs = canais(), nomes = Object.fromEntries(cs.map(c => [c.id, c.nome])), l = ordenaProducao(filtra(videos(), F)), d0 = hoje();
+    const card = (v, et) => `<div class="pb-card" draggable="true" data-video="${E(v.id)}" style="--pb-color:${et.color}">
+        <div class="pb-card-top"><button class="dk-link pb-card-title" data-act="video" data-id="${E(v.id)}">${E(v.titulo)}</button>${v.prioridade === 'Alta' ? '<span class="dk-tag dk-alta">Alta</span>' : ''}</div>
+        <div class="dk-meta">${v.canalId ? `<span class="dk-tag" style="background:${corCanal(v.canalId)}">${E(nomes[v.canalId] || 'Canal removido')}</span>` : '<span>Sem canal</span>'}
+          ${v.responsavel ? `<span>${E(nomeUser(v.responsavel))}</span>` : ''}${v.data ? `<span class="${v.data < d0 && v.etapa !== 'publicado' ? 'dk-late' : ''}">${dataBR(v.data)}</span>` : ''}</div>
+        ${pendente(v) ? '<div class="dk-meta"><span class="dk-late">Anotar resultado</span></div>' : ''}
+        <div class="pb-card-foot"><select class="pb-move" data-mover="${E(v.id)}" aria-label="Mover para outra etapa">${opts(ETAPAS.filter(e => e.id !== et.id).map(e => [e.id, e.name]), '', 'Mover…')}</select></div>
+      </div>`;
+    return cabec('Canais Dark · Produção', '<button class="dk-btn" data-act="importar">Importar referências</button><button class="dk-btn pri" data-act="video-novo">+ Novo vídeo</button>') +
+      `<form class="dk-quick" data-form="ideia"><input class="dk-in" name="titulo" maxlength="200" placeholder="Ideia rápida: título do vídeo" aria-label="Título da ideia" autocomplete="off">
+        <select class="dk-in" name="canal" aria-label="Canal da ideia">${opts(cs.map(c => [c.id, c.nome]), F.canal, 'Canal')}</select><button class="dk-btn pri">Adicionar</button></form>` + filtros(true) +
+      `<div class="pb-board dk-board">${ETAPAS.map(et => { const it = l.filter(v => v.etapa === et.id); return `<div class="pb-col" data-etapa="${et.id}" style="--pb-color:${et.color}">
+        <div class="pb-col-head"><span class="pb-col-name">${et.name}</span><span class="pb-col-count">${it.length}</span></div><div class="pb-list">${it.map(v => card(v, et)).join('')}</div></div>`; }).join('')}</div>`;
+  }
+
+  function telaCalendario() {
+    const b = new Date(); b.setDate(1); b.setMonth(b.getMonth() + mesCal);
+    const y = b.getFullYear(), m = b.getMonth(), ini = new Date(y, m, 1 - new Date(y, m, 1).getDay()), por = {};
+    ordenaProducao(filtra(videos(), { canal: F.canal })).forEach(v => { if (v.data) (por[v.data] = por[v.data] || []).push(v); });
+    const semanas = Math.ceil((new Date(y, m, 1).getDay() + new Date(y, m + 1, 0).getDate()) / 7);
+    const dias = Array.from({ length: semanas * 7 }, (_, i) => new Date(ini.getFullYear(), ini.getMonth(), ini.getDate() + i));
+    return cabec('Canais Dark · Calendário') + filtros(false) + `<div class="dk-cal"><div class="tvc-nav-row"><button class="tw-nav-btn" data-mes="-1" aria-label="Mês anterior">‹</button><span class="tvc-month-lbl">${MESES[m]} ${y}</span><button class="tw-nav-btn" data-mes="1" aria-label="Próximo mês">›</button><button class="dk-btn" data-mes="0">Hoje</button></div>
+      <div class="tvc-grid">${['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map(w => `<div class="tvc-wd">${w}</div>`).join('')}${dias.map(d => { const iso = isoFromDate(d), it = por[iso] || [];
+        return `<div class="tvc-day${d.getMonth() !== m ? ' other-month' : ''}${iso === hoje() ? ' is-today' : ''}${it.length ? '' : ' vazio'}" data-dia="${iso}"><span class="tvc-day-num">${d.getDate()}</span>${it.map(v => `<span class="tvc-pill" role="button" tabindex="0" data-act="video" data-id="${E(v.id)}" style="--client-color:${corCanal(v.canalId)}" title="${E(v.titulo)} · ${E((ETAPAS.find(e => e.id === v.etapa) || {}).name)}">${v.etapa === 'publicado' ? '✓ ' : ''}${E(v.titulo)}</span>`).join('')}</div>`; }).join('')}</div>
+      ${dias.some(d => d.getMonth() === m && por[isoFromDate(d)]) ? '' : `<div class="dk-empty" style="margin-top:12px">Nenhum vídeo com data neste mês.</div>`}</div>`;
+  }
+
+  function telaResultados() {
+    const nc = Object.fromEntries(canais().map(c => [c.id, c.nome])), no = Object.fromEntries(ofertas().map(o => [o.id, o.nome])), l = ordenaResultados(filtra(videos(), { canal: F.canal })), p = l.filter(v => pendente(v)).length;
+    const linha = v => `<tr class="${pendente(v) ? 'pend' : ''}" data-linha="${E(v.id)}"><td data-l="Vídeo"><button class="dk-link" data-act="video" data-id="${E(v.id)}">${E(v.titulo)}</button></td><td data-l="Canal">${E(nc[v.canalId] || '—')}</td><td data-l="Oferta">${E(no[v.ofertaId] || '—')}</td><td data-l="Data">${dataBR(v.data) || '—'}</td>
+      <td data-l="Views 7 dias"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="views" aria-label="Views em 7 dias" value="${v.views ?? ''}"></td><td data-l="Vendas"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="vendas" aria-label="Vendas" value="${v.vendas ?? ''}"></td>
+      <td data-l="Resultado"><select class="dk-in" data-campo="resultado" aria-label="Resultado">${opts(RESULTADOS, v.resultado, pendente(v) ? 'Anotar…' : '—')}</select></td><td data-l="Link">${link(v.linkPublicado, 'Abrir')}</td></tr>`;
+    return cabec('Canais Dark · Resultados') + filtros(false) + (p ? `<div class="dk-aviso on info" data-pendentes>${p === 1 ? '1 vídeo publicado' : p + ' vídeos publicados'} há 7 dias ou mais sem resultado. ${p === 1 ? 'Ele está destacado' : 'Eles estão destacados'} na tabela.</div>` : '') +
+      (l.length ? `<div class="dk-table-wrap"><table class="dk-table"><thead><tr>${['Vídeo', 'Canal', 'Oferta', 'Data', 'Views 7 dias', 'Vendas', 'Resultado', 'Link'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')}</tbody></table></div>` : vazio('Nenhum vídeo publicado ainda.'));
+  }
+
+  function telaCanais() {
+    const cs = canais(), vs = videos(), [ini, fim] = semanaDe(hoje());
+    return cabec('Canais Dark · Canais', '<button class="dk-btn" data-act="exportar" title="Baixa canais, ofertas e vídeos em um arquivo">Exportar dados</button><button class="dk-btn pri" data-act="canal-novo">+ Novo canal</button>') +
+      (cs.length ? `<div class="dk-grid">${cs.map(c => { const s = somas(vs, c.id), sem = vs.filter(v => v.canalId === c.id && ['agendado', 'publicado'].includes(v.etapa) && v.data >= ini && v.data <= fim).length;
+        return `<div class="dk-card" data-canal="${E(c.id)}" style="--dk-c:${corCanal(c.id)}"><div class="pb-card-top"><button class="dk-link pb-card-title" data-act="canal" data-id="${E(c.id)}" style="font-size:14px">${E(c.nome)}</button>${c.status ? `<span class="dk-tag soft">${E(c.status)}</span>` : ''}</div>
+          <div class="dk-meta">${(c.plataformas || []).map(p => `<span class="dk-tag soft">${E(p)}</span>`).join('')}</div>${c.nicho ? `<div>${E(c.nicho)}</div>` : ''}
+          <div class="dk-nums"><div><b data-soma="views">${num(s.views)}</b><span>views</span></div><div><b data-soma="vendas">${num(s.vendas)}</b><span>vendas</span></div><div><b>${sem}${c.meta ? '/' + num(c.meta) : ''}</b><span>na semana</span></div></div>
+          <div class="dk-meta">${c.responsavel ? `<span>${E(nomeUser(c.responsavel))}</span>` : ''}${c.linkPerfil ? link(c.linkPerfil, 'Perfil') : ''}${c.linkDrive ? link(c.linkDrive, 'Drive') : ''}</div></div>`; }).join('')}</div>`
+        : `<div class="dk-empty">Nenhum canal cadastrado.<br><br><button class="dk-btn" data-act="iniciais">Cadastrar Nossa Casa de Três e Prática de Família</button></div>`);
+  }
+
+  function telaOfertas() {
+    const l = ofertas(), vs = videos();
+    return cabec('Canais Dark · Ofertas', '<button class="dk-btn pri" data-act="oferta-nova">+ Nova oferta</button>') + (l.length ? `<div class="dk-grid">${l.map(o => `<div class="dk-card" data-oferta="${E(o.id)}"><div class="pb-card-top"><button class="dk-link pb-card-title" data-act="oferta" data-id="${E(o.id)}" style="font-size:14px">${E(o.nome)}</button>${o.status ? `<span class="dk-tag soft">${E(o.status)}</span>` : ''}</div>
+      <div class="dk-meta">${o.tipo ? `<span>${E(o.tipo)}</span>` : ''}${o.plataforma ? `<span>${E(o.plataforma)}</span>` : ''}<span>${vs.filter(v => v.ofertaId === o.id).length} vídeo(s)</span></div>
+      <div class="dk-nums"><div><b>${reais(o.preco)}</b><span>preço</span></div><div><b>${reais(o.comissao)}</b><span>comissão por venda</span></div></div>${o.link ? `<div>${link(o.link, 'Abrir oferta')}</div>` : ''}</div>`).join('')}</div>` : vazio('Nenhuma oferta cadastrada.'));
+  }
+
+  const TELAS = { 'dark-producao': telaProducao, 'dark-calendario': telaCalendario, 'dark-resultados': telaResultados, 'dark-canais': telaCanais, 'dark-ofertas': telaOfertas };
+  function render() {
+    const r = root(); if (!r || !TELAS[aba]) return;
+    adiado = false;
+    const q = r.querySelector('[data-form="ideia"]'), guarda = q && { t: q.titulo.value, c: q.canal.value, foco: document.activeElement === q.titulo }, sx = (r.querySelector('.dk-board') || {}).scrollLeft;
+    r.innerHTML = `<div class="dk"><div class="dk-aviso" data-geral role="status"></div>${pronto ? TELAS[aba]() : vazio('Carregando…')}</div>`;
+    aviso(avisoAtual.t, avisoAtual.c);
+    const q2 = r.querySelector('[data-form="ideia"]');
+    if (guarda && q2) { q2.titulo.value = guarda.t; if (guarda.c) q2.canal.value = guarda.c; if (guarda.foco) q2.titulo.focus(); }
+    if (sx) r.querySelector('.dk-board').scrollLeft = sx;
+  }
+  // Dado novo da outra pessoa não pode apagar o que está sendo digitado nem o card que está sendo arrastado.
+  function ocupado() { const a = document.activeElement, r = root(); return !!arrasta || !!(r && a && r.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !(a.name === 'titulo' && !a.value)); } // ideia rápida vazia não segura a tela: o card recém-criado precisa aparecer
+  function agenda() { if (ocupado()) adiado = true; else render(); }
+  function liberar() { setTimeout(() => { if (adiado && !ocupado()) render(); }, 150); }
+
+  // ── Ações ───────────────────────────────────────────────────────────────
+  let arrasta = null;
+  const acha = id => videos().find(v => v.id === id);
+  // Publicar sem data usaria um vídeo invisível no calendário e fora do aviso de 7 dias.
+  const comData = (p, v) => { if (p.etapa === 'publicado' && !(p.data ?? v.data)) p.data = hoje(); return p; };
+  function mover(id, etapa) { const v = acha(id); if (v && v.etapa !== etapa && ETAPAS.some(e => e.id === etapa)) return grava(v._doc, { [id]: comData({ etapa }, v) }); }
+  function baixar() {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(docs, null, 2)], { type: 'application/json' }));
+    a.download = 'canais-dark-' + hoje() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function copiar(t, b) { const o = b.textContent; navigator.clipboard.writeText(t).then(() => { b.textContent = 'Copiado!'; setTimeout(() => { b.textContent = o; }, 1500); }).catch(() => window.prompt('Copie o texto:', t)); }
+
+  document.querySelectorAll('[id^="main-dark-"]').forEach(el => {
+    el.addEventListener('click', ev => {
+      const m = ev.target.closest('[data-mes]'); if (m) { const n = Number(m.dataset.mes); mesCal = n ? mesCal + n : 0; render(); return; }
+      let b = ev.target.closest('[data-act]');
+      if (!b) { const c = ev.target.closest('.pb-card'); if (c && !ev.target.closest('select')) abrir('video', c.dataset.video); return; }
+      const a = b.dataset.act, id = b.dataset.id;
+      if (a === 'importar') abrirImport(); else if (a === 'exportar') baixar();
+      else if (a === 'iniciais') { b.disabled = true; grava(DOC_CANAIS, Object.fromEntries(INICIAIS.map(({ id, ...c }, i) => [id, novoCanal({ ...c, createdAt: Date.now() + i })]))); }
+      else if (a === 'video-novo') abrir('video'); else if (a === 'canal-novo') abrir('canal'); else if (a === 'oferta-nova') abrir('oferta');
+      else abrir(a, id);
+    });
+    el.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.tvc-pill')) { ev.preventDefault(); ev.target.click(); } });
+    el.addEventListener('submit', ev => {
+      const f = ev.target.closest('[data-form="ideia"]'); if (!f) return; ev.preventDefault();
+      const titulo = f.titulo.value.trim(); if (!titulo) { f.titulo.focus(); return; }
+      const canalId = f.canal.value; f.titulo.value = '';
+      // Um filtro que esconderia a ideia recém-criada faria parecer que ela se perdeu.
+      if ((F.canal && F.canal !== (canalId || '-')) || (F.resp && F.resp !== '-')) { F = { canal: '', resp: '' }; localStorage.setItem(K_FILTRO, JSON.stringify(F)); }
+      grava(docNovoVideo(), { [uid()]: novoVideo({ titulo, canalId }) }); render(); root().querySelector('[data-form="ideia"]').titulo.focus();
+    });
+    el.addEventListener('change', ev => {
+      const t = ev.target;
+      if (t.dataset.filtro) { F[t.dataset.filtro] = t.value; localStorage.setItem(K_FILTRO, JSON.stringify(F)); render(); }
+      else if (t.dataset.mover) { const id = t.dataset.mover, e = t.value; t.blur(); if (e) mover(id, e); }
+      else if (t.dataset.campo) {
+        const v = acha(t.closest('[data-linha]').dataset.linha), k = t.dataset.campo; if (!v) return;
+        if (t.type === 'number' && !t.checkValidity()) { t.reportValidity(); return; }
+        const val = t.type === 'number' ? (t.value === '' ? null : Number(t.value)) : t.value;
+        if (val !== v[k]) grava(v._doc, { [v.id]: { [k]: val } });
+      }
+    });
+    el.addEventListener('focusout', liberar);
+    el.addEventListener('dragstart', ev => { const c = ev.target.closest && ev.target.closest('.pb-card'); if (!c) return; arrasta = c.dataset.video; c.classList.add('pb-dragging'); ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', arrasta); });
+    el.addEventListener('dragend', () => { arrasta = null; el.querySelectorAll('.pb-over,.pb-dragging').forEach(c => c.classList.remove('pb-over', 'pb-dragging')); liberar(); });
+    el.addEventListener('dragover', ev => { const c = ev.target.closest('[data-etapa]'); if (!arrasta || !c) return; ev.preventDefault(); el.querySelectorAll('.pb-over').forEach(x => { if (x !== c) x.classList.remove('pb-over'); }); c.classList.add('pb-over'); });
+    el.addEventListener('drop', ev => { const c = ev.target.closest('[data-etapa]'); if (!arrasta || !c) return; ev.preventDefault(); const id = arrasta; arrasta = null; mover(id, c.dataset.etapa); });
+  });
+
+  // ── Janela de edição ────────────────────────────────────────────────────
+  const ov = document.createElement('div'); ov.className = 'proj-modal-ov dk-ov'; ov.id = 'dkModal'; document.body.appendChild(ov);
+  let M = null; // { tipo, id, orig, cur }
+  const campo = (l, k, tipo, extra, cls) => { const v = k.split('.').reduce((o, p) => (o || {})[p], M.cur); return `<label class="dk-f ${cls || ''}"><span>${E(l)}</span>${tipo === 'area' ? `<textarea class="dk-in" rows="3" data-k="${k}" ${extra || ''}>${E(v)}</textarea>` : `<input class="dk-in" type="${tipo || 'text'}" data-k="${k}" value="${E(v)}" ${extra || ''}>`}</label>`; };
+  const sel = (l, k, o, vz) => `<label class="dk-f"><span>${E(l)}</span><select class="dk-in" data-k="${k}">${opts(o, M.cur[k], vz)}</select></label>`;
+  const sec = t => `<div class="dk-sec">${E(t)}</div>`;
+  const URLS = { video: ['linkRef', 'linkArquivo', 'linkPublicado'], canal: ['linkPerfil', 'linkDrive'], oferta: ['link'] };
+  const CORPO = {
+    video: () => sel('Etapa', 'etapa', ETAPAS.map(e => [e.id, e.name])) + sel('Canal', 'canalId', canais().map(c => [c.id, c.nome]), 'Sem canal') + sel('Oferta', 'ofertaId', ofertas().map(o => [o.id, o.nome]), 'Sem oferta') +
+      sel('Responsável', 'responsavel', usuarios(), 'Sem responsável') + campo('Data de publicação', 'data', 'date') + sel('Prioridade', 'prioridade', ['Alta', 'Normal']) +
+      sec('Roteiro') + campo('Hook (0 a 3 s): primeira frase do vídeo', 'hook', 'area', '', 'w') + campo('Desenvolvimento', 'roteiro.desenvolvimento', 'area', 'style="min-height:110px"', 'w') + campo('CTA', 'roteiro.cta', 'area', '', 'w') +
+      sec('Prompts das cenas') + `<div class="dk-f w">${M.cur.cenas.map((c, i) => `<div data-cena="${i}"><div class="dk-cena-top"><b>Cena ${i + 1}</b><button type="button" class="dk-mini" data-m="copiar" data-i="${i}">Copiar</button><button type="button" class="dk-mini" data-m="cena-del" data-i="${i}" aria-label="Remover cena ${i + 1}">Remover</button></div><textarea class="dk-in" style="width:100%" rows="3" data-cena-txt="${i}" aria-label="Prompt da cena ${i + 1}">${E(c.texto)}</textarea></div>`).join('')}<div><button type="button" class="dk-btn" data-m="cena-add">+ Adicionar cena</button></div></div>` +
+      sec('Legenda do post') + campo('Legenda', 'legenda', 'area', '', 'w') +
+      sec('Checklist antes de publicar') + `<div class="dk-f w">${M.cur.checklist.map((c, i) => `<div class="tw-chk-item"><input type="checkbox" class="tw-chk-cb" data-chk="${i}" aria-label="${E(c.text)}" ${c.done ? 'checked' : ''}><input class="tw-chk-text${c.done ? ' done' : ''}" data-chk-txt="${i}" value="${E(c.text)}" aria-label="Texto do item"><button type="button" class="tw-chk-del" data-m="chk-del" data-i="${i}" aria-label="Remover item">×</button></div>`).join('')}<div><button type="button" class="dk-btn" data-m="chk-add">+ Adicionar item</button></div></div>` +
+      sec('Links e observação') + campo('Referência', 'linkRef', 'text', 'inputmode="url"') + campo('Arquivo final', 'linkArquivo', 'text', 'inputmode="url"') + campo('Vídeo publicado', 'linkPublicado', 'text', 'inputmode="url"') + campo('Observação: por que funciona e como adaptar', 'obs', 'area', '', 'w') +
+      sec('Resultado') + campo('Views em 7 dias', 'views', 'number', 'min="0" step="1"') + campo('Vendas (quantidade)', 'vendas', 'number', 'min="0" step="1"') + sel('Resultado', 'resultado', RESULTADOS, 'Sem resultado'),
+    canal: () => sel('Status', 'status', ST_CANAL, 'Sem status') + campo('Nicho', 'nicho') + campo('Meta de vídeos por semana', 'meta', 'number', 'min="0" step="1"') + sel('Responsável', 'responsavel', usuarios(), 'Sem responsável') +
+      `<div class="dk-f w"><span>Plataformas</span><div class="dk-checks">${PLATS.map(p => `<label><input type="checkbox" data-plat="${p}" ${M.cur.plataformas.includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div></div>` +
+      campo('Personagem e estilo: personagem, cenário e padrão de edição (não coloque senhas)', 'estilo', 'area', '', 'w') + campo('Link do perfil', 'linkPerfil', 'text', 'inputmode="url"', 'w') + campo('Pasta no Drive', 'linkDrive', 'text', 'inputmode="url"', 'w'),
+    oferta: () => sel('Status', 'status', ST_OFERTA, 'Sem status') + sel('Tipo', 'tipo', TIPOS, 'Sem tipo') + campo('Plataforma de venda', 'plataforma') + campo('Preço (R$)', 'preco', 'number', 'min="0" step="0.01"') + campo('Comissão por venda (R$)', 'comissao', 'number', 'min="0" step="0.01"') + campo('CTA padrão', 'cta', 'area', '', 'w') + campo('Link', 'link', 'text', 'inputmode="url"', 'w'),
+  };
+  const NOMES = { video: 'vídeo', canal: 'canal', oferta: 'oferta' };
+  const kTit = () => M.tipo === 'video' ? 'titulo' : 'nome';
+  function desenha() {
+    const y = ov.scrollTop;
+    ov.innerHTML = `<form class="proj-modal" role="dialog" aria-modal="true" aria-label="Editar ${NOMES[M.tipo]}" novalidate><div class="proj-modal-header"><input class="proj-modal-title-input" data-k="${kTit()}" maxlength="200" placeholder="${M.tipo === 'video' ? 'Título do vídeo' : 'Nome d' + (M.tipo === 'oferta' ? 'a oferta' : 'o canal')}" aria-label="Nome" value="${E(M.cur[kTit()])}"><button type="button" class="proj-modal-close" data-m="fechar" aria-label="Fechar">✕</button></div>
+      <div class="dk-form">${CORPO[M.tipo]()}</div><div class="dk-err" role="alert"></div>
+      <div class="proj-modal-footer">${M.id ? '<button type="button" class="dk-btn del" data-m="excluir">Excluir</button>' : '<span></span>'}<div class="dk-bar" style="margin:0"><button type="button" class="dk-btn" data-m="fechar">Cancelar</button><button class="dk-btn pri">Salvar</button></div></div></form>`;
+    ov.classList.add('open'); document.body.style.overflow = 'hidden'; ov.scrollTop = y;
+  }
+  function itemAtual(tipo, id) { return tipo === 'video' ? acha(id) : (tipo === 'canal' ? canais() : ofertas()).find(x => x.id === id); }
+  function abrir(tipo, id) {
+    const base = tipo === 'video' ? novoVideo(F.canal && F.canal !== '-' ? { canalId: F.canal } : {}) : tipo === 'canal' ? novoCanal() : novaOferta();
+    let cur = base;
+    if (id) { const it = itemAtual(tipo, id); if (!it) return; const { id: _i, _doc, ...d } = it; cur = { ...base, cenas: [], checklist: [], createdAt: 0, ...clone(d) }; if (tipo !== 'video') { delete cur.cenas; delete cur.checklist; } else cur.roteiro = { ...base.roteiro, ...cur.roteiro }; }
+    M = { tipo, id: id || null, orig: clone(cur), cur }; ov.scrollTop = 0; desenha();
+    if (!id) ov.querySelector('.proj-modal-title-input').focus();
+  }
+  function fechar(forcar) {
+    if (M && !forcar && JSON.stringify(M.orig) !== JSON.stringify(M.cur) && !confirm('Descartar as alterações que não foram salvas?')) return;
+    M = null; localStorage.removeItem(K_DRAFT); ov.classList.remove('open'); ov.innerHTML = ''; document.body.style.overflow = '';
+  }
+  const erro = t => { ov.querySelector('.dk-err').textContent = t; };
+  // O sync do kanban recarrega a página quando a outra pessoa salva algo: o rascunho evita perder o texto.
+  function rascunho() { if (M) try { localStorage.setItem(K_DRAFT, JSON.stringify(M)); } catch { /* sem espaço: segue sem rascunho */ } }
+  function restaura() {
+    let d; try { d = JSON.parse(localStorage.getItem(K_DRAFT) || 'null'); } catch { d = null; }
+    if (!d || M || !pronto || !CORPO[d.tipo]) return;
+    if (d.id && !itemAtual(d.tipo, d.id)) { localStorage.removeItem(K_DRAFT); return; }
+    M = d; desenha(); erro('Recuperamos alterações que ainda não tinham sido salvas.');
+  }
+  async function salvar() {
+    const c = M.cur, kt = kTit(); c[kt] = String(c[kt] || '').trim();
+    if (!c[kt]) { erro(M.tipo === 'video' ? 'Informe o título.' : 'Informe o nome.'); ov.querySelector('.proj-modal-title-input').focus(); return; }
+    const ruim = [...ov.querySelectorAll('input[type=number],input[type=date]')].find(i => !i.checkValidity());
+    if (ruim) { erro('Confira o valor de "' + ruim.closest('label').querySelector('span').textContent + '".'); ruim.focus(); return; }
+    for (const k of URLS[M.tipo]) { const u = ajustaUrl(c[k]); if (u === null) { erro('Link inválido. Use um endereço que comece com https://.'); ov.querySelector(`[data-k="${k}"]`).focus(); return; } c[k] = u; }
+    if (M.id && !itemAtual(M.tipo, M.id)) { erro('Este item foi excluído por outra pessoa. Copie o que precisar antes de fechar.'); return; }
+    const p = M.id ? diff(M.orig, c) : clone(c), id = M.id || uid(), doc = M.tipo === 'canal' ? DOC_CANAIS : M.tipo === 'oferta' ? DOC_OFERTAS : M.id ? acha(M.id)._doc : docNovoVideo();
+    if (M.tipo === 'video') comData(p, c);
+    fechar(true); if (Object.keys(p).length) await grava(doc, { [id]: p });
+  }
+  function excluir() {
+    const vs = videos(), uso = M.tipo === 'video' ? 0 : vs.filter(v => v[M.tipo === 'canal' ? 'canalId' : 'ofertaId'] === M.id).length;
+    if (uso) { erro(M.tipo === 'canal' ? `Este canal tem ${uso} vídeo(s). Mude o status para Pausado em vez de excluir.` : `Esta oferta está em ${uso} vídeo(s). Mude o status para Descartada em vez de excluir.`); return; }
+    if (!confirm(`Excluir "${M.orig[kTit()]}"? Não dá para desfazer.`)) return;
+    const id = M.id, doc = M.tipo === 'canal' ? DOC_CANAIS : M.tipo === 'oferta' ? DOC_OFERTAS : acha(id)?._doc; fechar(true); if (doc) grava(doc, { [id]: null });
+  }
+
+  // ── Importação de referências ───────────────────────────────────────────
+  let refs = null;
+  const modelo = () => `Busque vídeos de referência para os meus canais e responda SOMENTE com um JSON neste formato, sem texto antes ou depois:
+[
+  {
+    "titulo": "título curto da ideia adaptada",
+    "canal": "${canais()[0]?.nome || 'nome do canal'}",
+    "link_referencia": "https://...",
+    "hook": "primeira frase sugerida para o vídeo",
+    "observacao": "por que funciona e como adaptar"
+  }
+]
+Use em "canal" exatamente um destes nomes: ${canais().map(c => c.nome + (c.nicho ? ' (nicho: ' + c.nicho + ')' : '')).join('; ') || 'cadastre um canal antes'}. O nicho entre parênteses não faz parte do nome.
+Use apenas links reais que você abriu. No máximo 100 itens.`;
+  function abrirImport() {
+    refs = null; M = null;
+    ov.innerHTML = `<div class="proj-modal" role="dialog" aria-modal="true" aria-label="Importar referências"><div class="proj-modal-header"><span class="proj-hdr-title" style="flex:1">Importar referências</span><button type="button" class="proj-modal-close" data-m="fechar" aria-label="Fechar">✕</button></div>
+      <div>Peça as referências para a sua IA com o pedido pronto, cole a resposta aqui e confira antes de importar. Cada uma entra como vídeo na etapa Ideia.</div><div><button type="button" class="dk-btn" data-m="modelo">Copiar pedido para a IA</button></div>
+      <textarea class="dk-in dk-code" id="dkRefs" rows="9" placeholder='[ { "titulo": "…", "canal": "…", "link_referencia": "https://…", "hook": "…", "observacao": "…" } ]' aria-label="JSON das referências"></textarea><div class="dk-err" role="alert"></div><div id="dkPrev"></div>
+      <div class="proj-modal-footer"><span></span><div class="dk-bar" style="margin:0"><button type="button" class="dk-btn" data-m="conferir">Conferir</button><button type="button" class="dk-btn pri" data-m="importar" disabled>Importar</button></div></div></div>`;
+    ov.classList.add('open'); document.body.style.overflow = 'hidden'; ov.querySelector('#dkRefs').focus();
+  }
+  function conferir() {
+    const b = ov.querySelector('[data-m="importar"]'), pv = ov.querySelector('#dkPrev'); refs = null; b.disabled = true; b.textContent = 'Importar'; pv.innerHTML = ''; erro('');
+    try { refs = lerReferencias(ov.querySelector('#dkRefs').value, canais(), videos()); } catch (e) { erro(e.message); return; }
+    const ok = refs.filter(r => !r.erro).length;
+    pv.innerHTML = `<div class="dk-table-wrap"><table class="dk-table"><thead><tr><th>Situação</th><th>Título</th><th>Canal</th><th>Link</th></tr></thead><tbody>${refs.map(r => `<tr><td data-l="Situação">${r.erro ? `<span class="dk-late">Ignorada: ${E(r.erro)}</span>` : 'Pronta'}</td><td data-l="Título">${E(r.titulo || '—')}</td><td data-l="Canal">${E(r.canal || '—')}</td><td data-l="Link">${link(r.linkRef, 'Abrir')}</td></tr>`).join('')}</tbody></table></div>`;
+    b.disabled = !ok; b.textContent = ok ? `Importar ${ok}` : 'Importar';
+  }
+  function importar() {
+    const agora = Date.now(), it = {};
+    // Confere de novo: a outra pessoa pode ter importado o mesmo link com a prévia aberta.
+    lerReferencias(ov.querySelector('#dkRefs').value, canais(), videos()).filter(r => !r.erro).forEach((r, i) => { it[uid() + i.toString(36)] = novoVideo({ titulo: r.titulo, canalId: r.canalId, linkRef: r.linkRef, hook: r.hook, obs: r.obs, createdAt: agora + i }); });
+    fechar(true); if (Object.keys(it).length) grava(docNovoVideo(), it);
+  }
+
+  ov.addEventListener('submit', ev => { ev.preventDefault(); if (M) salvar(); });
+  ov.addEventListener('input', ev => {
+    const t = ev.target; if (t.id === 'dkRefs') { ov.querySelector('[data-m="importar"]').disabled = true; return; } if (!M) return;
+    const c = M.cur;
+    if (t.dataset.k) {
+      const val = t.type === 'number' ? (t.value === '' ? null : Number(t.value)) : t.value, [a, b] = t.dataset.k.split('.');
+      if (b) c[a][b] = val; else c[a] = val;
+      if (a === 'ofertaId' && !c.roteiro.cta) { const o = ofertas().find(x => x.id === val); if (o && o.cta) { c.roteiro.cta = o.cta; ov.querySelector('[data-k="roteiro.cta"]').value = o.cta; } }
+    } else if (t.dataset.cenaTxt) c.cenas[t.dataset.cenaTxt].texto = t.value;
+    else if (t.dataset.chkTxt) c.checklist[t.dataset.chkTxt].text = t.value;
+    else if (t.dataset.chk) { c.checklist[t.dataset.chk].done = t.checked; t.nextElementSibling.classList.toggle('done', t.checked); }
+    else if (t.dataset.plat) c.plataformas = PLATS.filter(p => p === t.dataset.plat ? t.checked : c.plataformas.includes(p));
+    rascunho();
+  });
+  ov.addEventListener('mousedown', ev => { ov._fora = ev.target === ov; });
+  ov.addEventListener('click', ev => {
+    if (ev.target === ov && ov._fora) { fechar(); return; }
+    const b = ev.target.closest('[data-m]'); if (!b) return; const a = b.dataset.m, i = Number(b.dataset.i);
+    if (a === 'fechar') fechar(); else if (a === 'excluir') excluir(); else if (a === 'modelo') copiar(modelo(), b); else if (a === 'conferir') conferir(); else if (a === 'importar') importar();
+    else if (a === 'copiar') copiar(M.cur.cenas[i].texto, b);
+    else if (a === 'cena-add') { M.cur.cenas.push({ id: uid(), texto: '' }); rascunho(); desenha(); ov.querySelector(`[data-cena-txt="${M.cur.cenas.length - 1}"]`).focus(); }
+    else if (a === 'cena-del') { if (M.cur.cenas[i].texto.trim() && !confirm(`Remover a cena ${i + 1}?`)) return; M.cur.cenas.splice(i, 1); rascunho(); desenha(); }
+    else if (a === 'chk-add') { M.cur.checklist.push({ id: uid(), text: '', done: false }); rascunho(); desenha(); ov.querySelector(`[data-chk-txt="${M.cur.checklist.length - 1}"]`).focus(); }
+    else if (a === 'chk-del') { M.cur.checklist.splice(i, 1); rascunho(); desenha(); }
+  });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ov.classList.contains('open')) fechar(); });
+
+  window.darkOpen = tab => { aba = tab; inicia(); render(); restaura(); };
+  window.CanaisDark = { ajustaUrl, chaveUrl, pendente, somas, ordenaProducao, ordenaResultados, filtra, diff, semanaDe, lerReferencias, novoVideo, novoCanal }; // para os testes
+
+  // A aba salva é restaurada antes de este script existir: abre agora se for uma das nossas.
+  const salva = localStorage.getItem('mmuiActiveTab') || '';
+  if (TELAS[salva]) window.darkOpen(salva);
 })();
 </script>
 </body>

@@ -183,3 +183,14 @@ Lista única `mmtaskgroups` no doc `_global`; a tarefa guarda só `groupId`. Exc
 
 Regra:
 `groupId` sem grupo correspondente é tratado como "sem grupo", nunca como erro.
+
+## Decisao: Canais Dark em documentos próprios (2026-12-28)
+
+Motivo:
+Os vídeos têm roteiro, prompts e legenda. Em chaves `mm*` iriam todos para o `_global` (limite de 1MB) e cada edição recarregaria a página da outra pessoa.
+
+Impacto:
+Documentos `dark__*` dentro de `kanban_clients`, sem o campo `data`, então o sync da Camada 1 os ignora. Vídeos agrupados por mês de criação, porque o sync lê a coleção inteira a cada abertura.
+
+Regra:
+Gravar só os campos alterados (`set` com `merge`). Somas por canal são calculadas, nunca gravadas. Nunca guardar senhas de canais: o banco é legível por fora do sistema. API de importação só depois de existir login real no Firebase.
