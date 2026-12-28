@@ -4100,6 +4100,28 @@
     .dk-link:hover { text-decoration: underline; }
     .dk-a { color: var(--text); font-weight: 600; word-break: break-word; }
     .dk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    /* resumo da sprint, no topo de Resultados */
+    .dk-sprint { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 18px; margin-bottom: 16px; }
+    .dk-sprint .dk-bar { margin-bottom: 4px; }
+    .dk-sprint-nome { font: 700 15px 'Inter', sans-serif; }
+    .dk-sprint-sub { font-size: 12px; color: var(--text-dim); line-height: 1.5; }
+    .dk-blocos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .dk-bloco { background: var(--surface-2); border-radius: var(--radius-md); padding: 14px; min-width: 0; }
+    .dk-bloco h4 { font: 700 12px 'Inter', sans-serif; margin-bottom: 6px; }
+    .dk-ind { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-dim); }
+    .dk-ind b { font-size: 15px; color: var(--text); text-align: right; font-variant-numeric: tabular-nums; }
+    .dk-ind b.vz { font-size: 12px; font-weight: 500; color: var(--text-dim); }
+    .dk-series { margin-top: 12px; }
+    .dk-series .dk-table-wrap { box-shadow: none; border-radius: var(--radius-md); }
+    .dk-fecho { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; font-size: 12px; line-height: 1.5; }
+    .dk-fecho b { display: block; font-size: 11px; color: var(--text-dim); }
+    .dk-fecho p { white-space: pre-wrap; word-break: break-word; margin: 0; }
+    .dk-mult { font-size: 10px; color: var(--text-dim); white-space: nowrap; }
+    .dk-mult.top { color: #15803d; font-weight: 700; }
+    .dk-home { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; width: calc(100% - 48px); margin: 14px 24px 0; padding: 11px 16px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-card); font: 500 12.5px 'Inter', sans-serif; color: var(--text); cursor: pointer; }
+    .dk-home:hover { border-color: var(--border-2); }
+    .dk-home b { font-weight: 700; }
+    .dk-home .ir { margin-left: auto; color: var(--text-dim); font-weight: 600; }
     .dk-card { background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--dk-c, var(--accent)); border-radius: var(--radius-md); padding: 14px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 8px; }
     .dk-nums { display: flex; gap: 16px; }
     .dk-nums b { display: block; font-size: 17px; }
@@ -4121,8 +4143,12 @@
     .dk-ov .tw-chk-del { opacity: 1; }
     .dk-err { color: #b42318; font-size: 12px; font-weight: 600; min-height: 15px; }
     .dk-code { font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+    @media (max-width: 1100px) { .dk-blocos { grid-template-columns: 1fr; } }
     @media (max-width: 700px) {
       .dk { padding: 12px; }
+      .dk-fecho { grid-template-columns: 1fr; }
+      .dk-home { width: calc(100% - 24px); margin: 12px 12px 0; }
+      .dk-home .ir { margin-left: 0; }
       .dk-quick { flex-wrap: wrap; }
       .dk-quick input { flex: 1 1 100%; }
       .dk-quick select { flex: 1; }
@@ -4284,6 +4310,7 @@
 <!-- TAB: INÍCIO -->
 <div class="main-tab active" id="main-inicio">
   <div class="hoje-wrap sec-anchor" id="sec-hoje"></div>
+  <div id="dkHome"></div>
   <div class="dre-section sec-anchor" id="sec-dre-vento">
     <div class="dre-section-header" style="justify-content:flex-end;">
       <span class="dre-updated" id="dreUpdatedAt"></span>
@@ -13557,6 +13584,7 @@ _subscribeToChanges();
 // motivo do Chat Interno: as regras do Firestore só liberam essa coleção):
 //   dark__canais            -> { itens: { [id]: canal } }
 //   dark__ofertas           -> { itens: { [id]: oferta } }
+//   dark__sprints           -> { itens: { [id]: sprint } }  (só o que é digitado; indicadores são calculados)
 //   dark__videos__AAAAMM    -> { itens: { [id]: video } }   (mês em que o vídeo foi CRIADO)
 // Vídeos agrupados por mês, e não um documento por vídeo, porque o sync lê a coleção inteira a cada
 // abertura: centenas de documentos multiplicariam as leituras. Sem o campo "data", o sync (Camada 1)
@@ -13564,9 +13592,9 @@ _subscribeToChanges();
 // podem editar ao mesmo tempo sem um apagar o outro. Somas por canal são calculadas, nunca gravadas.
 // NUNCA guardar senhas de canais aqui: o banco é legível por fora do sistema.
 (function () {
-  const COL = 'kanban_clients', PRE = 'dark__', DOC_CANAIS = 'dark__canais', DOC_OFERTAS = 'dark__ofertas', PRE_VID = 'dark__videos__';
+  const COL = 'kanban_clients', PRE = 'dark__', DOC_CANAIS = 'dark__canais', DOC_OFERTAS = 'dark__ofertas', DOC_SPRINTS = 'dark__sprints', PRE_VID = 'dark__videos__';
   const LIMITE_DOC = 700 * 1024; // folga antes do 1MB do Firestore: acima disso abre dark__videos__AAAAMM_2
-  const K_LOCAL = 'mmui_darklocal', K_DRAFT = 'mmui_darkdraft', K_FILTRO = 'mmui_darkfiltro'; // mmui: nunca sincroniza
+  const K_LOCAL = window.MM_EXEMPLO ? 'mmui_darkexemplo' : 'mmui_darklocal', K_DRAFT = 'mmui_darkdraft', K_FILTRO = 'mmui_darkfiltro'; // mmui: nunca sincroniza
   const LOCAL = window.MM_LOCAL === true; // ligado só por tools/servidor-local.mjs
 
   const ETAPAS = [
@@ -13612,11 +13640,14 @@ _subscribeToChanges();
   function diasDesde(iso, ref) { return Math.round((Date.parse((ref || hoje()) + 'T00:00:00Z') - Date.parse(iso + 'T00:00:00Z')) / 864e5); }
   function pendente(v, ref) { return v.etapa === 'publicado' && !!v.data && !v.resultado && diasDesde(v.data, ref) >= 7; }
   function novoVideo(d) {
-    return { titulo: '', etapa: 'ideia', canalId: '', ofertaId: '', responsavel: '', data: '', prioridade: 'Normal', hook: '',
-      linkRef: '', linkArquivo: '', linkPublicado: '', views: null, vendas: null, resultado: '', obs: '',
+    const v = { titulo: '', etapa: 'ideia', canalId: '', ofertaId: '', responsavel: '', data: '', prioridade: 'Normal', hook: '',
+      linkRef: '', linkArquivo: '', linkPublicado: '', views: null, vendas: null, engaj: null, serie: '', resultado: '', obs: '',
       roteiro: { desenvolvimento: '', cta: '' }, cenas: [{ id: uid(), texto: '' }, { id: uid(), texto: '' }], legenda: '',
       checklist: CHECKLIST.map(text => ({ id: uid(), text, done: false })), createdAt: Date.now(), ...d };
+    v.hist = { [v.createdAt]: v.etapa }; // { [momento]: etapa }: mapa, para duas pessoas gravarem sem se sobrescrever
+    return v;
   }
+  const novaSprint = d => ({ nome: '', inicio: '', fim: '', canalId: '', meta: 14, pergunta: '', cliques: null, vendas: null, comissao: null, manter: '', parar: '', testar: '', createdAt: Date.now(), ...d });
   const novoCanal = d => ({ nome: '', status: '', nicho: '', plataformas: [], meta: null, responsavel: '', estilo: '', linkPerfil: '', linkDrive: '', createdAt: Date.now(), ...d });
   const novaOferta = d => ({ nome: '', status: '', tipo: '', plataforma: '', preco: null, comissao: null, cta: '', link: '', createdAt: Date.now(), ...d });
   function somas(videos, canalId) {
@@ -13640,6 +13671,35 @@ _subscribeToChanges();
   function semanaDe(iso) { // segunda a domingo
     const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
     const f = new Date(d); f.setDate(f.getDate() + 6); return [isoFromDate(d), isoFromDate(f)];
+  }
+  function soma(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return isoFromDate(d); }
+  function mediana(l) { if (!l.length) return null; const o = l.slice().sort((a, b) => a - b), m = o.length >> 1; return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2; }
+  const MIN_MED = 5; // com menos vídeos medidos que isso, comparar com a mediana do canal engana
+  const medido = (v, ref) => v.etapa === 'publicado' && !!v.data && v.views != null && diasDesde(v.data, ref) >= 7;
+  function medianaCanal(vs, canalId, ref) { const l = vs.filter(v => v.canalId === canalId && medido(v, ref)).map(v => Number(v.views)); return l.length >= MIN_MED ? mediana(l) : null; }
+  const passos = v => Object.entries(v.hist || {}).map(([t, e]) => [Number(t), e]).sort((a, b) => a[0] - b[0]);
+  // Produção: vídeos com data dentro da sprint. Conteúdo: vídeos que COMPLETARAM 7 dias dentro dela,
+  // então os publicados na última semana entram na sprint seguinte, já com o número fechado.
+  function resumoSprint(s, todos, ref) {
+    ref = ref || hoje();
+    const vs = todos.filter(v => !s.canalId || v.canalId === s.canalId), dentro = d => !!d && d >= s.inicio && d <= s.fim;
+    const prod = vs.filter(v => dentro(v.data)), pub = prod.filter(v => v.etapa === 'publicado'), atrasados = prod.filter(v => v.etapa !== 'publicado' && v.data < ref);
+    const dataPub = v => { const p = passos(v).find(x => x[1] === 'publicado'); return p && isoFromDate(new Date(p[0])); };
+    const comReg = pub.filter(dataPub), noPrazo = comReg.filter(v => dataPub(v) <= v.data).length, basePrazo = comReg.length + atrasados.length;
+    const ciclos = [], porEtapa = {};
+    prod.forEach(v => {
+      const h = passos(v), i = h.find(x => x[1] === 'roteiro'), f = h.filter(x => x[1] === 'publicado').pop(), t = {};
+      if (v.etapa === 'publicado' && i && f && f[0] > i[0]) ciclos.push((f[0] - i[0]) / 864e5);
+      h.forEach(([ini, e], k) => { if (h[k + 1]) t[e] = (t[e] || 0) + (h[k + 1][0] - ini) / 864e5; });
+      ['roteiro', 'cenas', 'edicao', 'revisao'].forEach(e => { if (t[e] != null) (porEtapa[e] = porEtapa[e] || []).push(t[e]); });
+    });
+    const lenta = Object.entries(porEtapa).map(([e, l]) => [e, mediana(l)]).sort((a, b) => b[1] - a[1])[0] || null;
+    const cont = vs.filter(v => medido(v, ref) && dentro(soma(v.data, 7))), taxa = l => { const c = l.filter(v => v.engaj != null && Number(v.views) > 0), vw = c.reduce((n, v) => n + Number(v.views), 0); return vw ? c.reduce((n, v) => n + Number(v.engaj), 0) / vw : null; };
+    const comMed = cont.map(v => [v, medianaCanal(vs, v.canalId, ref)]).filter(x => x[1]);
+    const grupos = {}; cont.forEach(v => { const k = v.serie || ''; (grupos[k] = grupos[k] || []).push(v); });
+    const series = Object.entries(grupos).map(([serie, l]) => ({ serie, n: l.length, mediana: mediana(l.map(v => Number(v.views))), taxa: taxa(l) })).sort((a, b) => b.mediana - a.mediana);
+    return { planejados: s.meta || prod.length, publicados: pub.length, atrasados: atrasados.length, prazo: basePrazo ? noPrazo / basePrazo : null, ciclo: mediana(ciclos), lenta: lenta && { etapa: lenta[0], dias: lenta[1] },
+      medidos: cont.length, mediana: mediana(cont.map(v => Number(v.views))), taxa: taxa(cont), destaques: comMed.length ? comMed.filter(([v, m]) => m > 0 && v.views >= 3 * m).length : null, series };
   }
   function lerReferencias(texto, canais, videos) {
     texto = String(texto || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
@@ -13676,6 +13736,8 @@ _subscribeToChanges();
   const lista = docId => Object.entries((docs[docId] || {}).itens || {}).map(([id, v]) => ({ ...v, id }));
   const canais = () => lista(DOC_CANAIS).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || a.nome.localeCompare(b.nome));
   const ofertas = () => lista(DOC_OFERTAS).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  const sprints = () => lista(DOC_SPRINTS).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''));
+  const sprintAtual = () => sprints().find(x => x.inicio <= hoje() && x.fim >= hoje());
   const videos = () => Object.keys(docs).filter(d => d.startsWith(PRE_VID)).flatMap(d => lista(d).map(v => ({ ...v, _doc: d })));
   function docNovoVideo() {
     const base = PRE_VID + hoje().slice(0, 7).replace('-', '');
@@ -13702,7 +13764,7 @@ _subscribeToChanges();
   function inicia() {
     if (iniciado || !(window.mmCurrentUser && window.mmCurrentUser())) return;
     iniciado = true;
-    if (LOCAL) { try { docs = JSON.parse(localStorage.getItem(K_LOCAL) || '{}'); } catch { docs = {}; } pronto = true; aviso('Modo local: os dados deste módulo ficam só neste navegador e não vão para a produção.', 'info'); return; }
+    if (LOCAL) { try { docs = JSON.parse(localStorage.getItem(K_LOCAL)) || window.MM_EXEMPLO || {}; } catch { docs = {}; } pronto = true; aviso(window.MM_EXEMPLO ? 'Modo exemplo: todos os números são fictícios e ficam só neste navegador.' : 'Modo local: os dados deste módulo ficam só neste navegador e não vão para a produção.', 'info'); return; }
     const fid = firebase.firestore.FieldPath.documentId();
     _fsdb.collection(COL).where(fid, '>=', PRE).where(fid, '<', PRE + '\uf8ff').onSnapshot(s => {
       s.docChanges().forEach(c => { if (c.type === 'removed') delete docs[c.doc.id]; else docs[c.doc.id] = c.doc.data() || {}; });
@@ -13765,13 +13827,41 @@ _subscribeToChanges();
       ${dias.some(d => d.getMonth() === m && por[isoFromDate(d)]) ? '' : `<div class="dk-empty" style="margin-top:12px">Nenhum vídeo com data neste mês.</div>`}</div>`;
   }
 
+  let sprintSel = '';
+  const dec = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 1 }), pct = n => (n * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const ddmm = iso => iso ? iso.slice(8) + '/' + iso.slice(5, 7) : '';
+  function blocoSprint() {
+    const l = sprints(); if (!l.length) return '<div class="dk-empty" style="margin-bottom:16px">Crie uma sprint para acompanhar produção, conteúdo e vendas do período.</div>';
+    const s = l.find(x => x.id === sprintSel) || sprintAtual() || l[0], r = resumoSprint(s, videos()), c = canais().find(x => x.id === s.canalId), h = hoje();
+    const total = diasDesde(s.inicio, s.fim) + 1, dia = diasDesde(s.inicio, h) + 1, fase = h < s.inicio ? 'Começa em ' + ddmm(s.inicio) : h > s.fim ? 'Encerrada' : `Dia ${dia} de ${total}`;
+    const ind = (n, v, vz) => `<div class="dk-ind"><span>${n}</span>${v == null ? `<b class="vz">${vz || 'sem dados'}</b>` : `<b>${v}</b>`}</div>`, dias = n => dec(n) + (dec(n) === '1' ? ' dia' : ' dias'), nomeEt = e => ETAPAS.find(x => x.id === e).name;
+    return `<section class="dk-sprint" data-sprint="${E(s.id)}"><div class="dk-bar"><span class="dk-sprint-nome">${E(s.nome)}</span><span class="dk-tag soft">${fase}</span><span class="dk-sp"></span>
+        ${l.length > 1 ? `<select class="dk-in" data-sprint-sel aria-label="Escolher sprint">${opts(l.map(x => [x.id, x.nome]), s.id)}</select>` : ''}<button class="dk-btn" data-act="sprint" data-id="${E(s.id)}">${h >= s.fim ? 'Fechar sprint' : 'Editar sprint'}</button></div>
+      <div class="dk-sprint-sub">${ddmm(s.inicio)} a ${ddmm(s.fim)} · ${E(c ? c.nome : 'Todos os canais')}${s.pergunta ? `<br>Pergunta: ${E(s.pergunta)}` : ''}</div>
+      <div class="dk-blocos"><div class="dk-bloco"><h4>Produzimos?</h4>${ind('Publicados', `${r.publicados} de ${r.planejados}`)}${ind('Publicados na data', r.prazo == null ? null : pct(r.prazo))}${ind('Atrasados agora', r.atrasados)}${ind('De Roteiro a Publicado', r.ciclo == null ? null : dias(r.ciclo))}${ind('Etapa mais lenta', r.lenta && `${nomeEt(r.lenta.etapa)} (${dias(r.lenta.dias)})`)}</div>
+        <div class="dk-bloco"><h4>O conteúdo funcionou?</h4>${ind('Vídeos com 7 dias completos', r.medidos)}${ind('Mediana de views', r.mediana == null ? null : num(Math.round(r.mediana)))}${ind('Salvos + compartilhados ÷ views', r.taxa == null ? null : pct(r.taxa))}${ind('Com 3× a mediana do canal', r.destaques, 'mínimo de 5 vídeos medidos')}</div>
+        <div class="dk-bloco"><h4>Vendeu?</h4>${ind('Cliques no link da bio', s.cliques == null ? null : num(s.cliques), 'a preencher')}${ind('Vendas do canal', s.vendas == null ? null : num(s.vendas), 'a preencher')}${ind('Comissão', s.comissao == null ? null : reais(s.comissao), 'a preencher')}${ind('Vendas ÷ cliques', s.cliques > 0 && s.vendas != null ? pct(s.vendas / s.cliques) : null)}</div></div>
+      ${r.series.length ? `<div class="dk-series"><div class="dk-table-wrap"><table class="dk-table"><thead><tr><th>Série</th><th>Vídeos medidos</th><th>Mediana de views</th><th>Salvos + comp. ÷ views</th></tr></thead><tbody>${r.series.map(x => `<tr data-serie="${E(x.serie)}"><td data-l="Série"><b>${E(x.serie || 'Sem série')}</b></td><td data-l="Vídeos medidos">${x.n}</td><td data-l="Mediana de views">${num(Math.round(x.mediana))}</td><td data-l="Salvos + comp.">${x.taxa == null ? '—' : pct(x.taxa)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+      ${s.manter || s.parar || s.testar ? `<div class="dk-fecho">${[['Manter', s.manter], ['Parar', s.parar], ['Testar', s.testar]].map(([n, t]) => `<div><b>${n}</b><p>${E(t || '—')}</p></div>`).join('')}</div>` : ''}</section>`;
+  }
+  // Uma linha no Início, com o detalhe em Resultados.
+  function linhaInicio() {
+    const el = document.getElementById('dkHome'); if (!el) return;
+    const s = sprintAtual(), vs = videos().filter(v => !s || !s.canalId || v.canalId === s.canalId); if (!vs.length && !s) { el.innerHTML = ''; return; }
+    const r = s && resumoSprint(s, videos()), at = vs.filter(v => v.etapa !== 'publicado' && v.data && v.data < hoje()).length, pe = vs.filter(v => pendente(v)).length;
+    el.innerHTML = `<button class="dk-home" type="button"><b>Canais Dark</b><span>${s ? `${E(s.nome)}: ${r.publicados} de ${r.planejados} publicados` : vs.filter(v => !['ideia', 'publicado'].includes(v.etapa)).length + ' em produção'}</span><span class="${at ? 'dk-late' : ''}">${at} atrasado${at === 1 ? '' : 's'}</span><span class="${pe ? 'dk-late' : ''}">${pe} sem resultado</span><span class="ir">Ver resultados</span></button>`;
+    el.firstChild.addEventListener('click', () => switchMainTab('dark-resultados'));
+  }
+
   function telaResultados() {
-    const nc = Object.fromEntries(canais().map(c => [c.id, c.nome])), no = Object.fromEntries(ofertas().map(o => [o.id, o.nome])), l = ordenaResultados(filtra(videos(), { canal: F.canal })), p = l.filter(v => pendente(v)).length;
-    const linha = v => `<tr class="${pendente(v) ? 'pend' : ''}" data-linha="${E(v.id)}"><td data-l="Vídeo"><button class="dk-link" data-act="video" data-id="${E(v.id)}">${E(v.titulo)}</button></td><td data-l="Canal">${E(nc[v.canalId] || '—')}</td><td data-l="Oferta">${E(no[v.ofertaId] || '—')}</td><td data-l="Data">${dataBR(v.data) || '—'}</td>
-      <td data-l="Views 7 dias"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="views" aria-label="Views em 7 dias" value="${v.views ?? ''}"></td><td data-l="Vendas"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="vendas" aria-label="Vendas" value="${v.vendas ?? ''}"></td>
+    const todos = videos(), med = {}; canais().forEach(c => { med[c.id] = medianaCanal(todos, c.id); });
+    const mult = v => { const m = med[v.canalId]; if (!m || !medido(v)) return ''; const x = v.views / m; return `<div class="dk-mult${x >= 3 ? ' top' : ''}" title="Comparado à mediana do canal">${dec(x)}× a mediana</div>`; };
+    const nc = Object.fromEntries(canais().map(c => [c.id, c.nome])), no = Object.fromEntries(ofertas().map(o => [o.id, o.nome])), l = ordenaResultados(filtra(todos, { canal: F.canal })), p = l.filter(v => pendente(v)).length;
+    const linha = v => `<tr class="${pendente(v) ? 'pend' : ''}" data-linha="${E(v.id)}"><td data-l="Vídeo"><button class="dk-link" data-act="video" data-id="${E(v.id)}">${E(v.titulo)}</button>${v.serie ? `<div class="dk-mult">${E(v.serie)}</div>` : ''}</td><td data-l="Canal">${E(nc[v.canalId] || '—')}</td><td data-l="Oferta">${E(no[v.ofertaId] || '—')}</td><td data-l="Data">${dataBR(v.data) || '—'}</td>
+      <td data-l="Views 7 dias"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="views" aria-label="Views em 7 dias" value="${v.views ?? ''}">${mult(v)}</td><td data-l="Salvos + comp."><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="engaj" aria-label="Salvamentos e compartilhamentos" value="${v.engaj ?? ''}"></td><td data-l="Vendas"><input class="dk-in" type="number" min="0" step="1" inputmode="numeric" data-campo="vendas" aria-label="Vendas" value="${v.vendas ?? ''}"></td>
       <td data-l="Resultado"><select class="dk-in" data-campo="resultado" aria-label="Resultado">${opts(RESULTADOS, v.resultado, pendente(v) ? 'Anotar…' : '—')}</select></td><td data-l="Link">${link(v.linkPublicado, 'Abrir')}</td></tr>`;
-    return cabec('Canais Dark · Resultados') + filtros(false) + (p ? `<div class="dk-aviso on info" data-pendentes>${p === 1 ? '1 vídeo publicado' : p + ' vídeos publicados'} há 7 dias ou mais sem resultado. ${p === 1 ? 'Ele está destacado' : 'Eles estão destacados'} na tabela.</div>` : '') +
-      (l.length ? `<div class="dk-table-wrap"><table class="dk-table"><thead><tr>${['Vídeo', 'Canal', 'Oferta', 'Data', 'Views 7 dias', 'Vendas', 'Resultado', 'Link'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')}</tbody></table></div>` : vazio('Nenhum vídeo publicado ainda.'));
+    return cabec('Canais Dark · Resultados', '<button class="dk-btn pri" data-act="sprint-nova">+ Nova sprint</button>') + blocoSprint() + filtros(false) + (p ? `<div class="dk-aviso on info" data-pendentes>${p === 1 ? '1 vídeo publicado' : p + ' vídeos publicados'} há 7 dias ou mais sem resultado. ${p === 1 ? 'Ele está destacado' : 'Eles estão destacados'} na tabela.</div>` : '') +
+      (l.length ? `<div class="dk-table-wrap"><table class="dk-table"><thead><tr>${['Vídeo', 'Canal', 'Oferta', 'Data', 'Views 7 dias', 'Salvos + comp.', 'Vendas', 'Resultado', 'Link'].map(t => `<th>${t}</th>`).join('')}</tr></thead><tbody>${l.map(linha).join('')}</tbody></table></div>` : vazio('Nenhum vídeo publicado ainda.'));
   }
 
   function telaCanais() {
@@ -13828,6 +13918,7 @@ _subscribeToChanges();
   };
   function geral() {
     const t = (document.querySelector('.main-tab.active') || {}).id;
+    linhaInicio();
     refreshDashboard(); // sempre: trocar para o Início não recalcula estes contadores
     if (t === 'main-inicio') refreshHoje();
     else if (t === 'main-tarefas') { refreshHoje(); renderActiveTaskView(); }
@@ -13840,7 +13931,7 @@ _subscribeToChanges();
   const acha = id => videos().find(v => v.id === id);
   // Publicar sem data usaria um vídeo invisível no calendário e fora do aviso de 7 dias.
   const comData = (p, v) => { if (p.etapa === 'publicado' && !(p.data ?? v.data)) p.data = hoje(); return p; };
-  function mover(id, etapa) { const v = acha(id); if (v && v.etapa !== etapa && ETAPAS.some(e => e.id === etapa)) return grava(v._doc, { [id]: comData({ etapa }, v) }); }
+  function mover(id, etapa) { const v = acha(id); if (v && v.etapa !== etapa && ETAPAS.some(e => e.id === etapa)) return grava(v._doc, { [id]: comData({ etapa, hist: { [Date.now()]: etapa } }, v) }); }
   function baixar() {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(docs, null, 2)], { type: 'application/json' }));
     a.download = 'canais-dark-' + hoje() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -13855,7 +13946,7 @@ _subscribeToChanges();
       const a = b.dataset.act, id = b.dataset.id;
       if (a === 'importar') abrirImport(); else if (a === 'exportar') baixar();
       else if (a === 'iniciais') { b.disabled = true; grava(DOC_CANAIS, Object.fromEntries(INICIAIS.map(({ id, ...c }, i) => [id, novoCanal({ ...c, createdAt: Date.now() + i })]))); }
-      else if (a === 'video-novo') abrir('video', null, b.dataset.naEtapa ? { etapa: b.dataset.naEtapa } : {}); else if (a === 'canal-novo') abrir('canal'); else if (a === 'oferta-nova') abrir('oferta');
+      else if (a === 'video-novo') abrir('video', null, b.dataset.naEtapa ? { etapa: b.dataset.naEtapa } : {}); else if (a === 'canal-novo') abrir('canal'); else if (a === 'oferta-nova') abrir('oferta'); else if (a === 'sprint-nova') abrir('sprint');
       else abrir(a, id);
     });
     el.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.tvc-pill')) { ev.preventDefault(); ev.target.click(); } });
@@ -13869,7 +13960,8 @@ _subscribeToChanges();
     });
     el.addEventListener('change', ev => {
       const t = ev.target;
-      if (t.dataset.filtro) { F[t.dataset.filtro] = t.value; localStorage.setItem(K_FILTRO, JSON.stringify(F)); render(); }
+      if (t.dataset.sprintSel != null) { sprintSel = t.value; t.blur(); render(); }
+      else if (t.dataset.filtro) { F[t.dataset.filtro] = t.value; localStorage.setItem(K_FILTRO, JSON.stringify(F)); render(); }
       else if (t.dataset.mover) { const id = t.dataset.mover, e = t.value; t.blur(); if (e) mover(id, e); }
       else if (t.dataset.campo) {
         const v = acha(t.closest('[data-linha]').dataset.linha), k = t.dataset.campo; if (!v) return;
@@ -13891,33 +13983,37 @@ _subscribeToChanges();
   const campo = (l, k, tipo, extra, cls) => { const v = k.split('.').reduce((o, p) => (o || {})[p], M.cur); return `<label class="dk-f ${cls || ''}"><span>${E(l)}</span>${tipo === 'area' ? `<textarea class="dk-in" rows="3" data-k="${k}" ${extra || ''}>${E(v)}</textarea>` : `<input class="dk-in" type="${tipo || 'text'}" data-k="${k}" value="${E(v)}" ${extra || ''}>`}</label>`; };
   const sel = (l, k, o, vz) => `<label class="dk-f"><span>${E(l)}</span><select class="dk-in" data-k="${k}">${opts(o, M.cur[k], vz)}</select></label>`;
   const sec = t => `<div class="dk-sec">${E(t)}</div>`;
-  const URLS = { video: ['linkRef', 'linkArquivo', 'linkPublicado'], canal: ['linkPerfil', 'linkDrive'], oferta: ['link'] };
+  const URLS = { video: ['linkRef', 'linkArquivo', 'linkPublicado'], canal: ['linkPerfil', 'linkDrive'], oferta: ['link'], sprint: [] };
   const CORPO = {
     video: () => sel('Etapa', 'etapa', ETAPAS.map(e => [e.id, e.name])) + sel('Canal', 'canalId', canais().map(c => [c.id, c.nome]), 'Sem canal') + sel('Oferta', 'ofertaId', ofertas().map(o => [o.id, o.nome]), 'Sem oferta') +
-      sel('Responsável', 'responsavel', usuarios(), 'Sem responsável') + campo('Data de publicação', 'data', 'date') + sel('Prioridade', 'prioridade', ['Alta', 'Normal']) +
+      sel('Responsável', 'responsavel', usuarios(), 'Sem responsável') + campo('Data de publicação', 'data', 'date') + sel('Prioridade', 'prioridade', ['Alta', 'Normal']) + campo('Série (para comparar resultados)', 'serie', 'text', 'list="dkSeries" maxlength="60" autocomplete="off"', 'w') + `<datalist id="dkSeries">${[...new Set(videos().map(v => v.serie).filter(Boolean))].sort().map(x => `<option value="${E(x)}"></option>`).join('')}</datalist>` +
       sec('Roteiro') + campo('Hook (0 a 3 s): primeira frase do vídeo', 'hook', 'area', '', 'w') + campo('Desenvolvimento', 'roteiro.desenvolvimento', 'area', 'style="min-height:110px"', 'w') + campo('CTA', 'roteiro.cta', 'area', '', 'w') +
       sec('Prompts das cenas') + `<div class="dk-f w">${M.cur.cenas.map((c, i) => `<div data-cena="${i}"><div class="dk-cena-top"><b>Cena ${i + 1}</b><button type="button" class="dk-mini" data-m="copiar" data-i="${i}">Copiar</button><button type="button" class="dk-mini" data-m="cena-del" data-i="${i}" aria-label="Remover cena ${i + 1}">Remover</button></div><textarea class="dk-in" style="width:100%" rows="3" data-cena-txt="${i}" aria-label="Prompt da cena ${i + 1}">${E(c.texto)}</textarea></div>`).join('')}<div><button type="button" class="dk-btn" data-m="cena-add">+ Adicionar cena</button></div></div>` +
       sec('Legenda do post') + campo('Legenda', 'legenda', 'area', '', 'w') +
       sec('Checklist antes de publicar') + `<div class="dk-f w">${M.cur.checklist.map((c, i) => `<div class="tw-chk-item"><input type="checkbox" class="tw-chk-cb" data-chk="${i}" aria-label="${E(c.text)}" ${c.done ? 'checked' : ''}><input class="tw-chk-text${c.done ? ' done' : ''}" data-chk-txt="${i}" value="${E(c.text)}" aria-label="Texto do item"><button type="button" class="tw-chk-del" data-m="chk-del" data-i="${i}" aria-label="Remover item">×</button></div>`).join('')}<div><button type="button" class="dk-btn" data-m="chk-add">+ Adicionar item</button></div></div>` +
       sec('Links e observação') + campo('Referência', 'linkRef', 'text', 'inputmode="url"') + campo('Arquivo final', 'linkArquivo', 'text', 'inputmode="url"') + campo('Vídeo publicado', 'linkPublicado', 'text', 'inputmode="url"') + campo('Observação: por que funciona e como adaptar', 'obs', 'area', '', 'w') +
-      sec('Resultado') + campo('Views em 7 dias', 'views', 'number', 'min="0" step="1"') + campo('Vendas (quantidade)', 'vendas', 'number', 'min="0" step="1"') + sel('Resultado', 'resultado', RESULTADOS, 'Sem resultado'),
+      sec('Resultado') + campo('Views em 7 dias', 'views', 'number', 'min="0" step="1"') + campo('Salvamentos + compartilhamentos', 'engaj', 'number', 'min="0" step="1"') + campo('Vendas (quantidade)', 'vendas', 'number', 'min="0" step="1"') + sel('Resultado', 'resultado', RESULTADOS, 'Sem resultado'),
+    sprint: () => campo('Início', 'inicio', 'date') + campo('Fim', 'fim', 'date') + campo('Meta de vídeos', 'meta', 'number', 'min="0" step="1"') + sel('Canal', 'canalId', canais().map(c => [c.id, c.nome]), 'Todos os canais') + campo('Pergunta que a sprint responde', 'pergunta', 'area', '', 'w') +
+      sec('Fechamento: números do canal no período') + campo('Cliques no link da bio', 'cliques', 'number', 'min="0" step="1"') + campo('Vendas', 'vendas', 'number', 'min="0" step="1"') + campo('Comissão (R$)', 'comissao', 'number', 'min="0" step="0.01"') +
+      sec('Decisões') + campo('Manter', 'manter', 'area', '', 'w') + campo('Parar', 'parar', 'area', '', 'w') + campo('Testar na próxima', 'testar', 'area', '', 'w'),
     canal: () => sel('Status', 'status', ST_CANAL, 'Sem status') + campo('Nicho', 'nicho') + campo('Meta de vídeos por semana', 'meta', 'number', 'min="0" step="1"') + sel('Responsável', 'responsavel', usuarios(), 'Sem responsável') +
       `<div class="dk-f w"><span>Plataformas</span><div class="dk-checks">${PLATS.map(p => `<label><input type="checkbox" data-plat="${p}" ${M.cur.plataformas.includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div></div>` +
       campo('Personagem e estilo: personagem, cenário e padrão de edição (não coloque senhas)', 'estilo', 'area', '', 'w') + campo('Link do perfil', 'linkPerfil', 'text', 'inputmode="url"', 'w') + campo('Pasta no Drive', 'linkDrive', 'text', 'inputmode="url"', 'w'),
     oferta: () => sel('Status', 'status', ST_OFERTA, 'Sem status') + sel('Tipo', 'tipo', TIPOS, 'Sem tipo') + campo('Plataforma de venda', 'plataforma') + campo('Preço (R$)', 'preco', 'number', 'min="0" step="0.01"') + campo('Comissão por venda (R$)', 'comissao', 'number', 'min="0" step="0.01"') + campo('CTA padrão', 'cta', 'area', '', 'w') + campo('Link', 'link', 'text', 'inputmode="url"', 'w'),
   };
-  const NOMES = { video: 'vídeo', canal: 'canal', oferta: 'oferta' };
+  const NOMES = { video: 'vídeo', canal: 'canal', oferta: 'oferta', sprint: 'sprint' };
+  const DOCS = { canal: DOC_CANAIS, oferta: DOC_OFERTAS, sprint: DOC_SPRINTS };
   const kTit = () => M.tipo === 'video' ? 'titulo' : 'nome';
   function desenha() {
     const y = ov.scrollTop;
-    ov.innerHTML = `<form class="proj-modal" role="dialog" aria-modal="true" aria-label="Editar ${NOMES[M.tipo]}" novalidate><div class="proj-modal-header"><input class="proj-modal-title-input" data-k="${kTit()}" maxlength="200" placeholder="${M.tipo === 'video' ? 'Título do vídeo' : 'Nome d' + (M.tipo === 'oferta' ? 'a oferta' : 'o canal')}" aria-label="Nome" value="${E(M.cur[kTit()])}"><button type="button" class="proj-modal-close" data-m="fechar" aria-label="Fechar">✕</button></div>
+    ov.innerHTML = `<form class="proj-modal" role="dialog" aria-modal="true" aria-label="Editar ${NOMES[M.tipo]}" novalidate><div class="proj-modal-header"><input class="proj-modal-title-input" data-k="${kTit()}" maxlength="200" placeholder="${M.tipo === 'video' ? 'Título do vídeo' : { canal: 'Nome do canal', oferta: 'Nome da oferta', sprint: 'Nome da sprint' }[M.tipo]}" aria-label="Nome" value="${E(M.cur[kTit()])}"><button type="button" class="proj-modal-close" data-m="fechar" aria-label="Fechar">✕</button></div>
       <div class="dk-form">${CORPO[M.tipo]()}</div><div class="dk-err" role="alert"></div>
       <div class="proj-modal-footer">${M.id ? '<button type="button" class="dk-btn del" data-m="excluir">Excluir</button>' : '<span></span>'}<div class="dk-bar" style="margin:0"><button type="button" class="dk-btn" data-m="fechar">Cancelar</button><button class="dk-btn pri">Salvar</button></div></div></form>`;
     ov.classList.add('open'); document.body.style.overflow = 'hidden'; ov.scrollTop = y;
   }
-  function itemAtual(tipo, id) { return tipo === 'video' ? acha(id) : (tipo === 'canal' ? canais() : ofertas()).find(x => x.id === id); }
+  function itemAtual(tipo, id) { return tipo === 'video' ? acha(id) : lista(DOCS[tipo]).find(x => x.id === id); }
   function abrir(tipo, id, ini) {
-    const base = tipo === 'video' ? novoVideo({ ...(F.canal && F.canal !== '-' ? { canalId: F.canal } : {}), ...ini }) : tipo === 'canal' ? novoCanal() : novaOferta();
+    const base = tipo === 'video' ? novoVideo({ ...(F.canal && F.canal !== '-' ? { canalId: F.canal } : {}), ...ini }) : tipo === 'canal' ? novoCanal() : tipo === 'oferta' ? novaOferta() : novaSprint({ nome: 'Sprint ' + (sprints().length + 1), inicio: hoje(), fim: soma(hoje(), 13), canalId: F.canal && F.canal !== '-' ? F.canal : '' });
     let cur = base;
     if (id) { const it = itemAtual(tipo, id); if (!it) return; const { id: _i, _doc, ...d } = it; cur = { ...base, cenas: [], checklist: [], createdAt: 0, ...clone(d) }; if (tipo !== 'video') { delete cur.cenas; delete cur.checklist; } else cur.roteiro = { ...base.roteiro, ...cur.roteiro }; }
     M = { tipo, id: id || null, orig: clone(cur), cur }; ov.scrollTop = 0; desenha();
@@ -13942,16 +14038,18 @@ _subscribeToChanges();
     const ruim = [...ov.querySelectorAll('input[type=number],input[type=date]')].find(i => !i.checkValidity());
     if (ruim) { erro('Confira o valor de "' + ruim.closest('label').querySelector('span').textContent + '".'); ruim.focus(); return; }
     for (const k of URLS[M.tipo]) { const u = ajustaUrl(c[k]); if (u === null) { erro('Link inválido. Use um endereço que comece com https://.'); ov.querySelector(`[data-k="${k}"]`).focus(); return; } c[k] = u; }
+    if (M.tipo === 'sprint' && (!c.inicio || !c.fim || c.fim < c.inicio)) { erro('Informe o início e o fim da sprint. O fim não pode ser antes do início.'); return; }
     if (M.id && !itemAtual(M.tipo, M.id)) { erro('Este item foi excluído por outra pessoa. Copie o que precisar antes de fechar.'); return; }
-    const p = M.id ? diff(M.orig, c) : clone(c), id = M.id || uid(), doc = M.tipo === 'canal' ? DOC_CANAIS : M.tipo === 'oferta' ? DOC_OFERTAS : M.id ? acha(M.id)._doc : docNovoVideo();
-    if (M.tipo === 'video') comData(p, c);
+    const p = M.id ? diff(M.orig, c) : clone(c), id = M.id || uid(), doc = DOCS[M.tipo] || (M.id ? acha(M.id)._doc : docNovoVideo());
+    if (M.tipo === 'video') { comData(p, c); if (p.etapa) p.hist = { [Date.now()]: p.etapa }; }
+    if (M.tipo === 'sprint' && !M.id) sprintSel = id;
     fechar(true); if (Object.keys(p).length) await grava(doc, { [id]: p });
   }
   function excluir() {
-    const vs = videos(), uso = M.tipo === 'video' ? 0 : vs.filter(v => v[M.tipo === 'canal' ? 'canalId' : 'ofertaId'] === M.id).length;
+    const vs = videos(), uso = M.tipo === 'video' || M.tipo === 'sprint' ? 0 : vs.filter(v => v[M.tipo === 'canal' ? 'canalId' : 'ofertaId'] === M.id).length;
     if (uso) { erro(M.tipo === 'canal' ? `Este canal tem ${uso} vídeo(s). Mude o status para Pausado em vez de excluir.` : `Esta oferta está em ${uso} vídeo(s). Mude o status para Descartada em vez de excluir.`); return; }
     if (!confirm(`Excluir "${M.orig[kTit()]}"? Não dá para desfazer.`)) return;
-    const id = M.id, doc = M.tipo === 'canal' ? DOC_CANAIS : M.tipo === 'oferta' ? DOC_OFERTAS : acha(id)?._doc; fechar(true); if (doc) grava(doc, { [id]: null });
+    const id = M.id, doc = DOCS[M.tipo] || acha(id)?._doc; fechar(true); if (doc) grava(doc, { [id]: null });
   }
 
   // ── Importação de referências ───────────────────────────────────────────
@@ -14018,12 +14116,13 @@ Use apenas links reais que você abriu. No máximo 100 itens.`;
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && ov.classList.contains('open')) fechar(); });
 
   window.darkOpen = tab => { aba = tab; inicia(); render(); restaura(); };
-  window.CanaisDark = { ajustaUrl, chaveUrl, pendente, somas, ordenaProducao, ordenaResultados, filtra, diff, semanaDe, lerReferencias, novoVideo, novoCanal }; // para os testes
+  window.CanaisDark = { ajustaUrl, chaveUrl, pendente, somas, ordenaProducao, ordenaResultados, filtra, diff, semanaDe, lerReferencias, novoVideo, novoCanal, resumoSprint, mediana }; // para os testes
 
   // A aba salva é restaurada antes de este script existir: abre agora se for uma das nossas.
   const salva = localStorage.getItem('mmuiActiveTab') || '';
   if (TELAS[salva]) window.darkOpen(salva);
-  else { inicia(); if (LOCAL) geral(); } // as telas gerais também mostram os vídeos
+  else inicia(); // as telas gerais também mostram os vídeos
+  if (LOCAL) geral(); // no modo local não há snapshot para disparar a atualização
 })();
 </script>
 </body>

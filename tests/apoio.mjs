@@ -43,7 +43,7 @@ export async function encerrar() {
   servidor.closeAllConnections(); await new Promise(r => servidor.close(r));
  }
 
-export async function abrir({ banco = {}, aba = 'dark-producao', viewport = { width: 1440, height: 900 }, falso = true, celular = false } = {}) {
+export async function abrir({ banco = {}, aba = 'dark-producao', viewport = { width: 1440, height: 900 }, falso = true, celular = false, busca = '' } = {}) {
   const ctx = await navegador.newContext({ viewport, acceptDownloads: true, timezoneId: 'America/Sao_Paulo', locale: 'pt-BR', hasTouch: celular, isMobile: celular });
   const erros = [], externas = [];
   await ctx.route(u => u.origin !== origem, r => {
@@ -60,7 +60,7 @@ export async function abrir({ banco = {}, aba = 'dark-producao', viewport = { wi
   ctx.setDefaultTimeout(6000);
   const p = await ctx.newPage();
   p.on('pageerror', e => erros.push(e.message));
-  await p.goto(origem + '/');
+  await p.goto(origem + '/' + busca);
   if (aba.startsWith('dark-')) await p.waitForSelector(`#main-${aba} .proj-hdr`);
   return { p, erros, externas, ctx };
 }

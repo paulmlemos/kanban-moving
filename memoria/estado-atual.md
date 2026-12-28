@@ -17,11 +17,12 @@ Origem: Claude (com Paul)
 - **Feito:** grupo "Canais Dark" no menu (Produção, Calendário, Resultados, Canais, Ofertas), num `<script>` próprio no fim do arquivo. Reaproveita `.pb-*`, `.tvc-*`, `.proj-modal*` e `.tw-chk-*`. Importação de referências por JSON colado, com prévia. Camadas 1 e 2 não foram alteradas.
 - **Visual do quadro (pedido do Paul, referência Notion):** coluna tonal por etapa, etiqueta com bolinha, "+ Novo vídeo" em cada coluna e "Mover…" só ao passar o mouse. Vale só para `.dk-board`; o Quadro de posts não mudou.
 - **Dados novos:** `dark__canais`, `dark__ofertas` e `dark__videos__AAAAMM` em `kanban_clients` (ver decisoes.md). O botão Backup não cobre esses dados: usar "Exportar dados" na tela Canais.
-- **Teste:** `cd tests && npm install && npm test` (22 testes, banco simulado; um arquivo por vez). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
+- **Teste:** `cd tests && npm install && npm test` (27 testes, banco simulado; um arquivo por vez). `node tools/servidor-local.mjs` abre o kanban em localhost:8790 sem alcançar a produção.
 - **Deploy** com "sim" de Paul e Priscila (informado pelo Paul): commit `59c2fe9`, backup `/var/www/kanban/index.html.bak-2026-12-28`, `cmp` local = servidor. Gravação no Firestore real testada com o documento temporário `dark__teste`, já removido.
 - **Ligação com tarefas gerais (pedido do Paul, AINDA SEM deploy):** vídeo com responsável aparece no Início, na Gestão de Tarefas e na Agenda do Dia. É projeção (`darkTasks()`), não cópia em `mmtasks__`. Concluir a tarefa publica o vídeo, com confirmação. Após 7 dias sem resultado vira "Anotar resultado".
+- **Sprint (pedido do Paul, AINDA SEM deploy):** sem tela nova. Resumo no topo de Resultados (`resumoSprint`, documento `dark__sprints` guarda só o digitado) e uma linha no Início. Vídeo ganhou `hist` (momento de cada etapa, automático), `serie` e `engaj` (salvamentos + compartilhamentos). Conteúdo conta os vídeos que completaram 7 dias dentro da sprint. `localhost:8790/?exemplo` abre com dados fictícios.
 - **Para desfazer:** voltar o HTML anterior e, se quiser, apagar os documentos `dark__*`.
-- **Próximo passo crítico:** "sim" para publicar a ligação com as tarefas; cadastrar os dois canais iniciais pelo botão da tela Canais.
+- **Próximo passo crítico:** "sim" de Paul e Priscila para publicar a ligação com as tarefas e a sprint; cadastrar os dois canais iniciais pelo botão da tela Canais.
 
 ## Atualização 2026-12-13 — Claude (com Priscila): Quadro de posts na aba Conteúdos de cada cliente
 

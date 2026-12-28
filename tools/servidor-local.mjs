@@ -1,5 +1,6 @@
 // Servidor local ISOLADO DA PRODUÇÃO.
 //   node tools/servidor-local.mjs [porta]      (padrão: 8790)
+// http://localhost:8790/?exemplo abre com dados fictícios, separados dos dados locais.
 //
 // O kanban-semanal.html conecta sempre no Firestore real, mesmo em localhost. Este servidor
 // manda um cabeçalho CSP que faz o próprio navegador recusar qualquer conexão externa
@@ -9,6 +10,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { exemplo } from './dados-exemplo.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CSP = [
@@ -23,11 +25,11 @@ const CSP = [
 
 export function criarServidor({ local = true } = {}) {
   return http.createServer(async (req, res) => {
-    const nome = decodeURIComponent(new URL(req.url, 'http://x').pathname).slice(1);
+    const url = new URL(req.url, 'http://x'), nome = decodeURIComponent(url.pathname).slice(1);
     try {
       if (nome === '' || nome === 'index.html') {
         let html = await readFile(path.join(RAIZ, 'kanban-semanal.html'), 'utf8');
-        if (local) html = html.replace('<head>', '<head><script>window.MM_LOCAL = true;</script>');
+        if (local) html = html.replace('<head>', `<head><script>window.MM_LOCAL = true;${url.searchParams.has('exemplo') ? `window.MM_EXEMPLO = ${JSON.stringify(exemplo())};` : ''}</script>`);
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': CSP, 'Cache-Control': 'no-store' });
         return res.end(html);
       }
